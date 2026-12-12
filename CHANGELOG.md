@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Clear the moderate glob advisories in the development dependency graph ([pm-brand-6ijr](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/tasks/pm-brand-6ijr.toon))
+
 ## 2026.12.12 - 2026-12-12
 
 No changes.
