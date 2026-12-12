@@ -1,0 +1,19 @@
+id: pm-brand-90ir
+title: Pin the Daily Release caller to PM Ops 2026.12.12 for Bun library verification
+description: "unbraind/pm-brand#81: the caller pinned PM Ops 2026.12.07, whose verify_bun job installs the exact published version under Bun and then attempts PM extension activation, which a library cannot satisfy (2026-12-12 07:07 Daily Release: verify_bun failed after pm-brand 2026.12.12 published). PM Ops 2026.12.12 (unbraind/pm-ops#433, fixes pm-ops#304) smoke-tests a library's public root export instead and keeps activation for extensions."
+type: Task
+pm_format_version: 4
+status: open
+priority: 2
+tags[4]: bun,ci,pm-ops,release
+created_at: "2026-12-12T11:53:38.728Z"
+updated_at: "2026-12-12T11:53:38.728Z"
+assignee: orchestrator
+author: orchestrator
+acceptance_criteria: The next Daily Release's verify_bun job installs the exact published pm-brand version under Bun and passes the library smoke path; the caller pins 864aa24bd8abf4b4804cfd5c598eec276a961cf5.
+deferred_fields[2]{field,reason}:
+  deadline,Short CI pin change; verified by the next Daily Release
+  estimated_minutes,Short CI pin change; verified by the next Daily Release
+files[1]{path,scope,note}:
+  .github/workflows/release.yml,project,Daily Release caller pinned to PM Ops 2026.12.12 (864aa24b)
+body: "One reusable-workflow pin moves from PM Ops 2026.12.07 (9d0be8d6) to 2026.12.12 (864aa24b) by full SHA. No caller inputs change: the shared workflow selects the library path itself."
