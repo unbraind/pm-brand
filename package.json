@@ -174,7 +174,7 @@
     "pm-brand": "dist/cli.js"
   },
   "overrides": {
-    "minimatch": "^11.0.1",
+    "minimatch": "^11.0.8",
     "test-exclude": {
       "glob": "14.0.9"
     }
