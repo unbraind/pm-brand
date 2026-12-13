@@ -6,6 +6,10 @@
 
 - Clear the moderate glob advisories in the development dependency graph ([pm-brand-6ijr](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/tasks/pm-brand-6ijr.toon))
 
+### Other
+
+- Restore the first npm release tag and changelog section ([pm-brand-first-release-tag-1213](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/chores/pm-brand-first-release-tag-1213.toon))
+
 ## 2026.12.12 - 2026-12-12
 
 No changes.
