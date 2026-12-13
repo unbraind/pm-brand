@@ -26,7 +26,7 @@ No changes.
 
 No changes.
 
-## 2026.11.25 - 2026-11-26
+## 2026.11.25 - 2026-11-25
 
 ### Other
 
@@ -41,6 +41,33 @@ No changes.
 No changes.
 
 ## 2026.11.19 - 2026-11-19
+
+### Added
+
+- Explain semantic changes between generated SVG assets ([pm-brand-semantic-asset-change-reports](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/features/pm-brand-semantic-asset-change-reports.toon))
+- Preflight text for unsupported brand font glyphs ([pm-brand-font-coverage-preflight](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/features/pm-brand-font-coverage-preflight.toon))
+- Locate failing accessibility pairs in consumer components ([pm-brand-rendered-accessibility](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/features/pm-brand-rendered-accessibility.toon))
+- Self-hosted fonts and measured fallbacks ([pm-brand-fonts](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/features/pm-brand-fonts.toon))
+- Typed tokens with CSS parity ([pm-brand-tokens](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/features/pm-brand-tokens.toon))
+- Generated mark, lockups and icons ([pm-brand-mark](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/features/pm-brand-mark.toon))
+- Contrast and AA quality gates ([pm-brand-contrast](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/features/pm-brand-contrast.toon))
+- README banner and OG generators ([pm-brand-images](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/features/pm-brand-images.toon))
+
+### Fixed
+
+- Main CI stays green when a merge changes the public API baseline ([pm-brand-h0rb](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/issues/pm-brand-h0rb.toon))
+
+### Other
+
+- Migrate test fixtures off the parent:none SDK sentinel ([pm-brand-8mtb](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/chores/pm-brand-8mtb.toon))
+- Stop Hound from linting generated dist/ output ([pm-brand-hound-generated-dist](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/chores/pm-brand-hound-generated-dist.toon))
+- Release readiness behind PM_RELEASE_APPROVED ([pm-brand-release-gate](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/chores/pm-brand-release-gate.toon))
+- pm-brand kit ([pm-brand-kit](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/epics/pm-brand-kit.toon))
+- Accept approved author and committer identities with a trusted forward baseline ([pm-brand-identity](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/tasks/pm-brand-identity.toon))
+- Use the npm lockfile for Bun dependency verification ([pm-brand-bun-lock](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/tasks/pm-brand-bun-lock.toon))
+- Apply Fleet CI v2 quick and deep tiers ([pm-brand-ci-v2](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/tasks/pm-brand-ci-v2.toon))
+
+## 2026.10.17 - 2026-10-17
 
 ### Added
 
