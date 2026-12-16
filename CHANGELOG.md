@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Use incremental c8 coverage merging in the remaining package gates ([pm-brand-github-db3225403a4b-492](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/issues/pm-brand-github-db3225403a4b-492.toon))
+
 ## 2026.12.15 - 2026-12-15
 
 ### Dependencies
