@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.18 - 2026-12-18
+
+### Dependencies
+
+- Bump the pm-toolchain group with 3 updates ([#113](https://github.com/unbraind/pm-brand/pull/113))
+
 ## 2026.12.17 - 2026-12-17
 
 ### Dependencies
