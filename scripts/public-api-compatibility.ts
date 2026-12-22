@@ -5,9 +5,9 @@ import { builtinModules, createRequire } from 'node:module';
 import { existsSync, readFileSync, readdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { API, SymbolFlags } from 'typescript/unstable/sync';
-import type { Snapshot } from 'typescript/unstable/sync';
-import * as ast from 'typescript/unstable/ast';
+import { API, SymbolFlags } from 'typescript/sync';
+import type { Snapshot } from 'typescript/sync';
+import * as ast from 'typescript/ast';
 import { build } from 'esbuild';
 import type { Plugin } from 'esbuild';
 
@@ -125,8 +125,8 @@ export function declarationInventory(root: string): Pick<PublicApiBaseline, 'nam
   const api = new API({ cwd: root });
   let snapshot: Snapshot | undefined;
   try {
-    snapshot = api.updateSnapshot({ openProjects: [config] });
-    const project = snapshot.getProject(config)!;
+    snapshot = api.createSnapshot({ openProjects: [config] });
+    const project = snapshot.getConfiguredProject(config)!;
     assert.ok(project, 'Declaration compiler project must open');
     const { program, checker } = project;
     const declarations: Record<string, string> = Object.create(null), names: Record<string, Record<string, string>> = Object.create(null);
