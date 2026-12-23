@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- Bump @types/bun
+
 ## 2026.12.23 - 2026-12-23
 
 ### Dependencies
