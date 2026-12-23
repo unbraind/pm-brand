@@ -58,6 +58,8 @@ jobs:
       - run: npm ci
       - name: Documentation and tracker gates
         if: steps.changes.outputs.code != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           ./node_modules/.bin/pm health --strict-exit --require-merge-drivers
           npm run identity:check
@@ -66,13 +68,19 @@ jobs:
           node --test test/identity.test.ts test/release-approval.test.ts test/workflows.test.ts
       - name: Node 22 build and quick tests
         if: steps.changes.outputs.code == 'true' && matrix.node == 22
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: npm test
       - name: Quick npm release gate
         if: steps.changes.outputs.code == 'true' && matrix.node == 26
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: npm run release:check
       # Packed acceptance already covers Bun project/global and bun x tarball installs.
       - name: Bun package graph and native runtime smoke
         if: steps.changes.outputs.code == 'true' && matrix.node == 26
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           bun install --no-save
           bun test ./test/bun.acceptance.ts
