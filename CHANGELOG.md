@@ -2,9 +2,13 @@
 
 ## Unreleased
 
+### Fixed
+
+- Authenticate CI release lookups and continue merged releases from their tag ([pm-brand-ci-token-continuation](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/issues/pm-brand-ci-token-continuation.toon))
+
 ### Dependencies
 
-- Bump @types/bun
+- Bump @types/bun from 1.4.5 to 1.5.0 in the dependencies group ([#126](https://github.com/unbraind/pm-brand/pull/126))
 
 ## 2026.12.23 - 2026-12-23
 
