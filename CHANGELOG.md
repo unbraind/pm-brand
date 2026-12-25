@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Skip the routing test on machines without Bash ([pm-brand-routing-test-without-bash](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/chores/pm-brand-routing-test-without-bash.toon))
+
 ## 2026.12.25 - 2026-12-25
 
 ### Dependencies
