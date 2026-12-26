@@ -1,0 +1,22 @@
+id: pm-brand-notes-one-version
+title: GitHub Releases describe their own version instead of the whole history
+description: "The notes command rendered every release tag, so the text of each GitHub Release repeated the complete changelog. v2026.12.26 carried 23 versions."
+type: Issue
+status: closed
+priority: 2
+tags[2]: changelog,release
+created_at: "2026-12-26T19:26:32.601Z"
+updated_at: "2026-12-26T19:26:37.397Z"
+closed_at: "2026-12-26T19:26:37.371Z"
+completed_at: "2026-12-26T19:26:37.371Z"
+author: claude-orchestrator
+acceptance_criteria: "The notes hold exactly one version section, the one being released"
+repro_steps: "Run npm run release:notes and count the version headings"
+resolution: "The notes command uses the window between the previous and the current release tag, like the other packages"
+expected_result: One section
+actual_result: The output for 2026.12.26 equals its section in CHANGELOG.md; a test runs the command and compares the headings with the package version
+files[2]{path,scope}:
+  package.json,project
+  test/release-workflow.test.ts,project
+close_reason: Release notes hold one version
+body: ""

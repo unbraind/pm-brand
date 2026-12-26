@@ -1,5 +1,6 @@
 /** Contracts owned by callers while the released workflow owns release execution. */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
@@ -54,6 +55,15 @@ test('generation, checking and notes explicitly allow empty release sections bef
     assert.ok(manifest.scripts[name]?.split(/\s+/u).includes('--include-empty'), name);
   }
   for (const name of ['changelog:full', 'changelog:check', 'release:notes']) assert.ok(Object.hasOwn(manifest.scripts, name));
+});
+
+test('release notes describe one version and not the whole history', () => {
+  const { version, scripts } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string; scripts: Record<string, string> };
+  const args = scripts['release:notes']?.split(/\s+/u) ?? [];
+  for (const flag of ['--since-previous-tag', '--until-release-tag', '--release-version-from-package']) assert.ok(args.includes(flag), flag);
+  assert.equal(args.includes('--all-release-tags'), false);
+  const notes = execFileSync('npm', ['run', '--silent', 'release:notes'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  assert.deepEqual([...notes.matchAll(/^## (\S+)/gmu)].map(match => match[1]), [version]);
 });
 
 test('package changelog entry points retain dependency updates', () => {
