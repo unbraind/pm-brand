@@ -13,4 +13,5 @@ permissions:
   actions: write
 jobs:
   gated-sync:
+    if: github.repository == 'unbraind/pm-brand'
     uses: unbraind/pm-github/.github/workflows/pm-github-sync.yml@281e6c857d6939c1b879ebef9dec94e031296a4e # pm-github 2026.12.26
