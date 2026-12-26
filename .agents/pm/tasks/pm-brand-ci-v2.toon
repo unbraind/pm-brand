@@ -3,12 +3,15 @@ title: Apply Fleet CI v2 quick and deep tiers
 description: Companion pm-cli-website-dyhg. Preserve required checks and all release evidence while reducing repeated PR gates.
 type: Task
 pm_format_version: 2
-status: in_progress
+status: closed
 priority: 2
 tags[4]: ci,"gh:unbraind/pm-brand#51","gh:unbraind/pm-brand#52",performance
 created_at: "2026-11-15T14:47:19.503Z"
-updated_at: "2026-11-16T08:37:09.620Z"
+updated_at: "2026-12-26T14:23:35.458Z"
+closed_at: "2026-12-26T14:23:33.490Z"
+completed_at: "2026-12-26T14:23:33.490Z"
 author: codex-sol
+release: v2026.10.17
 comments[9]{created_at,author,text}:
   "2026-11-15T14:47:23.133Z",codex-sol,"Required checks verified: verify (22), verify (26), analyze. CodeQL remains unfiltered. Inspecting docs inputs, deterministic property depth and harness deadlines; release caller and verifiers remain outside scope."
   "2026-11-15T14:50:02.211Z",codex-sol,"Baseline main run 43679416505: verify (26) 15m05s including queue, 7m execution; verify (22) 22m21s including queue, 3m52s execution. Job-log API recovered durations after the run-log command returned empty. Topology and metadata property cases took 5.95s and 5.45s. Cheap tier retains identity, README/license/workflow contracts and package file allowlist. Packed acceptance proves Bun and bun x installs. Full local depth intentionally not run."
@@ -67,4 +70,5 @@ tests[5]:
       source_ref: ci/v2-template-followup
 docs[1]{path,scope}:
   docs/ci-tiers.md,project
+close_reason: "Delivered by #51 and #52: quick checks on pull requests, full gates in CI Deep. First released in v2026.10.17."
 body: ""

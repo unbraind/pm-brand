@@ -1,0 +1,25 @@
+id: pm-brand-github-77eb01e83ccf-28
+title: Post-merge API baseline crashes on Node-only export conditions and fails main verification
+description: "GH issue #28: https://github.com/unbraind/pm-brand/issues/28 · author @unbraind · state reason completed · created 2026-10-29T14:45:50Z · updated 2026-11-02T09:26:24Z"
+type: Issue
+status: closed
+priority: 2
+tags[2]: "gh:unbraind/pm-brand#28","github_author:unbraind"
+created_at: "2026-10-29T14:45:50Z"
+updated_at: "2026-12-26T14:17:03.512Z"
+closed_at: "2026-11-02T09:26:24Z"
+completed_at: "2026-11-02T09:26:24Z"
+author: pm-github
+release: v2026.11.19
+close_reason: "Closed on GitHub as completed on 2026-11-02T09:26:24Z"
+github_close_reason: "Closed on GitHub as completed on 2026-11-02T09:26:24Z"
+github_closed_at: "2026-11-02T09:26:24Z"
+github_created_at: "2026-10-29T14:45:50Z"
+github_link_only: false
+github_number: 28
+github_release: ""
+github_state: closed
+github_state_reason: completed
+github_updated_at: "2026-11-02T09:26:24Z"
+github_url: "https://github.com/unbraind/pm-brand/issues/28"
+body: "## Verified scope\nDefault commit `4ffda250cbc77b07a84646378c8a01698738bf8e` (package manifest 2026.10.17, merged PR #27), still current at 2026-10-29 14:44 UTC. Both post-merge verification jobs fail:\n- [Node 22 job](https://github.com/unbraind/pm-brand/actions/runs/40878525613/job/123463512143)\n- [Node 26 job](https://github.com/unbraind/pm-brand/actions/runs/40878525613/job/123463512301)\n\nThe failing test is `test/browser.test.ts:17`, “main baseline regenerates from committed main and every existing API signature is preserved”. Both reach `ERR_INVALID_ARG_TYPE: paths[1] ... Received undefined` at `inventoryPublicApi`, `scripts/public-api-compatibility.ts:148`. Node 26 reports 147/148 tests passing; source coverage is 100%, so this is not a coverage-threshold regression.\n\n## Exact static mechanism and bounded reproduction\n[The inventory](https://github.com/unbraind/pm-brand/blob/4ffda250cbc77b07a84646378c8a01698738bf8e/scripts/public-api-compatibility.ts#L143-L150) selects `target.import ?? target.default` before `resolve`. The current public manifest has three typed Node-only entries with neither condition: `./semantic-assets`, `./svg-compare`, `./font-coverage-report`; their runtime condition is `node`.\n\n`mainApiBaseline` archives current `origin/main`, so after the feature merge those entries enter baseline generation. The analogous runtime selection in `assertPublicApiCompatibility` also assumes import/default.\n\nA pure Node 24.22.1 check against this exact public manifest confirmed all three select undefined and `resolve('/synthetic', selected)` throws ERR_INVALID_ARG_TYPE (7 assertions). This check did not import the package or execute native/rendering, Git, filesystem-recovery or provider paths. The full failure evidence is the hosted Node 22/26 jobs above.\n\n## Expected / actual / impact\nExpected: inventory and compatibility validation support the package's deliberately Node-only additive exports while retaining existing import conditions/signatures and browser boundaries.\nActual: the validator crashes before completing the public API baseline. Default-branch verification/release checks are blocked despite premerge candidate gates having passed against the older main baseline. No consumer runtime defect, npm publication or deployed regression is claimed.\n\nSource goal and canonical owner context: [pm-brand-semantic-asset-change-reports](https://github.com/unbraind/pm-brand/blob/4ffda250cbc77b07a84646378c8a01698738bf8e/.agents/pm/features/pm-brand-semantic-asset-change-reports.toon) records the main-derived compatibility contract; [PR #27](https://github.com/unbraind/pm-brand/pull/27) explicitly retains Node-only new entries. [Release readiness](https://github.com/unbraind/pm-brand/blob/4ffda250cbc77b07a84646378c8a01698738bf8e/.agents/pm/chores/pm-brand-release-gate.toon) requires regression gates. All 27 current all-status issue/PR records and relevant canonical records checked; no existing issue for this post-merge baseline failure found.\n\n## Acceptance / regression protection\n- Resolve runtime targets according to supported public export conditions, including these Node-only entries, without adding browser fallbacks or weakening compatibility assertions.\n- Exercise both inventory generation and compatibility validation with import/default and Node-only typed exports.\n- Verify the baseline lifecycle after origin/main advances to include the candidate (not only against its premerge parent); preserve truthful baseline provenance rather than silently skipping new entries.\n- Re-run the focused baseline test and complete Node 22/26 verification on the repaired exact head. Preserve all existing API/browser and coverage thresholds.\n\n\n---\n\n### GitHub comments (1)\n\n> **@unbraind** (2026-11-02T09:26:23Z)\n>\n> Fixed on main. Evidence: PR #31 merged 2026-10-31T01:15Z (baseline regeneration handles Node-only export conditions); main CI success run 41157372109 (2026-10-31T01:52Z) (Found in the 2026-11-02 triage of issues the blind issue watch missed.)"

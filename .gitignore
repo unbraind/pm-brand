@@ -4,6 +4,7 @@ coverage/
 *.tgz
 .agents/pm/locks/
 .agents/pm/cache/
+.agents/pm/extensions/
 
 # pm-cli:runtime-cache:start
 .agents/pm/runtime/

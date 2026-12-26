@@ -6,6 +6,15 @@
 
 - Refuse duplicated code in the release check ([pm-brand-duplication-gate](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/tasks/pm-brand-duplication-gate.toon))
 
+### Other
+
+- Pin the Daily Release caller to PM Ops 2026.12.12 for Bun library verification ([pm-brand-90ir](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/tasks/pm-brand-90ir.toon)) (recorded late, declared release v2026.12.13)
+
+### Closed
+
+- Closed: Post-merge API baseline crashes on Node-only export conditions and fails main verification ([pm-brand-github-77eb01e83ccf-28](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/issues/pm-brand-github-77eb01e83ccf-28.toon)) (recorded late, declared release v2026.11.19)
+- Closed: Identity gate fails on merged main history and blocks ordinary dependency PR checks ([pm-brand-github-77eb01e83ccf-3](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/issues/pm-brand-github-77eb01e83ccf-3.toon)) (recorded late, declared release v2026.10.17)
+
 ## 2026.12.26 - 2026-12-26
 
 ### Other
