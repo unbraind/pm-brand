@@ -19,3 +19,5 @@ updates:
     groups:
       codeql-action:
         patterns: ['github/codeql-action*']
+      pm-github-workflows:
+        patterns: ['unbraind/pm-github/*']
