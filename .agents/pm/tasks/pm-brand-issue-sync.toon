@@ -1,0 +1,18 @@
+id: pm-brand-issue-sync
+title: Sync GitHub issues and close delivered items every day
+description: "pm-brand was the only published fleet package without the gated issue sync and the closeout. Issue 119 never reached the tracker, and the item of issue 81 stayed open for two weeks after its delivery."
+type: Task
+status: open
+priority: 2
+tags[2]: ci,github
+created_at: "2026-12-26T13:57:27.569Z"
+updated_at: "2026-12-26T13:57:30.819Z"
+author: claude-orchestrator
+estimated_minutes: 20
+acceptance_criteria: "Both workflows run every day at a published pm-github release, and Dependabot keeps them current. After the first run issue 119 has an item."
+comments[1]{created_at,author,text}:
+  "2026-12-26T13:57:29.539Z",claude-orchestrator,The callers are in place. Open until the first run has given issue 119 an item.
+files[2]{path,scope,note}:
+  .github/workflows/pm-github-closeout.yml,project,daily closeout
+  .github/workflows/pm-github-sync.yml,project,daily sync
+body: ""
