@@ -28,9 +28,21 @@ export function compileCopy(root: string): void {
   execFileSync(process.execPath, [resolve('node_modules/typescript/bin/tsc')], { cwd: root, stdio: 'pipe' });
 }
 
+/** Run the selected tests of the copy. */
+function runTests(root: string, args: readonly string[]) {
+  return spawnSync(process.execPath, ['--test', ...args], { cwd: root, encoding: 'utf8', timeout: 30000 });
+}
+
+/** Control run: without a removed behavior the selected tests must run and pass, or a later failure proves nothing. */
+export function expectPass(root: string, args: readonly string[]): void {
+  const result = runTests(root, args);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stdout, /^ℹ pass 0$/mu, 'no test was selected');
+}
+
 /** Require that the selected tests of the copy run and fail with the expected message. */
 export function expectRegression(root: string, args: readonly string[], message: RegExp = /AssertionError/u): void {
-  const result = spawnSync(process.execPath, ['--test', ...args], { cwd: root, encoding: 'utf8', timeout: 30000 });
+  const result = runTests(root, args);
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stdout, message);
 }

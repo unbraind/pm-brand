@@ -178,6 +178,10 @@ test('JSON and TOON budgets include exact wire bytes and retain complete failure
   const noCapability = await renderAccessibilityReport({ version: 1, pairs: [pair()] }, authoringSdk as unknown as AccessibilityOutputSdk);
   assert.equal(noCapability.result.ok, false);
   if (!noCapability.result.ok) assert.equal(noCapability.result.code, 'sdk_unavailable');
+  // A host that throws while it is inspected is refused like a missing one, without passing its message on.
+  const failing = { get attachOutputTokenAccounting(): never { throw new Error('private host detail'); } } as unknown as AccessibilityOutputSdk;
+  const thrown = await renderAccessibilityReport({ version: 1, pairs: [] }, failing);
+  assert.ok(!thrown.result.ok); assert.equal(thrown.result.code, 'sdk_unavailable'); assert.doesNotMatch(thrown.text, /private host detail/u);
   assert.equal((await renderAccessibilityReport({ version: 1, pairs: [] })).format, 'toon');
 });
 
