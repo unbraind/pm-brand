@@ -1,9 +1,9 @@
 /** Generate all mark variants, lockups and raster icons from shared sheet geometry. */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fontData } from '../src/font-data.ts';
+import { glyphRun } from '../src/glyph-run.ts';
+import type { Glyph } from '../src/glyph-run.ts';
 import { Resvg } from '@resvg/resvg-js';
-/** One font glyph, measured in the upstream font's units. */
-interface Glyph { d: string; advance: number }
 /** A static instance's outline map. */
 interface Face { em: number; glyphs: Record<string, Glyph> }
 /** Pinned Archivo geometry produced by scripts/font-paths.ts. */
@@ -11,13 +11,7 @@ const faces: Readonly<Record<string, Face>> = fontData;
 /** Build a text run entirely from paths, preserving advances and baselines. */
 function textPaths(text: string, role: string, x: number, y: number, size: number): string {
   const face = faces[role];
-  let cursor = x;
-  return [...text].map(char => {
-    const glyph = face.glyphs[char];
-    const path = `<path transform="translate(${cursor.toFixed(3)} ${y}) scale(${size / face.em} ${-size / face.em})" d="${glyph.d}"/>`;
-    cursor += glyph.advance * size / face.em;
-    return path;
-  }).join('');
+  return glyphRun([...text].map(char => face.glyphs[char]), face.em, x, y, size);
 }
 /** Sheet dimensions and placements shared by colour fills and monochrome occlusion. */
 const sheetGeometry = { width: 180, height: 174, radius: 6, back: [54, 58], middle: [34, 35], top: [14, 12] } as const;

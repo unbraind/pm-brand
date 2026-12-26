@@ -12,6 +12,11 @@ try {
 const baselineStart = mainGeometry.indexOf('function mark(');
 const baselineEnd = mainGeometry.indexOf('/** A standalone');
 if (baselineStart < 0 || baselineEnd <= baselineStart) throw new Error('Mark baseline does not contain the expected Milestone 1 mark function');
+/** The named test must fail on an assertion while a behavior is missing. */
+function requireCaught(test: string, message: string): void {
+  const result = spawnSync(process.execPath, ['--test', test], { encoding: 'utf8' });
+  if (result.status !== 1 || !result.stdout.includes('AssertionError')) throw new Error(message);
+}
 /** Single-behaviour neutralizations stand in for the seed's absent APIs. */
 const cases = [
   { file: 'src/tokens.ts', from: 'return `var(--pm-${suffix})`;', to: 'return "";', test: 'test/tokens.test.ts', name: 'CSS variable naming' },
@@ -49,16 +54,14 @@ console.log(`${caught}/${cases.length} behavioural removals and 1/1 font overflo
 const css = readFileSync('tokens.css', 'utf8');
 try {
   writeFileSync('tokens.css', css.replace('--pm-paper: #F3F5F8;', '--pm-paper: #000000;'));
-  const result = spawnSync(process.execPath, ['--test', 'test/tokens.test.ts'], { encoding: 'utf8' });
-  if (result.status !== 1 || !result.stdout.includes('AssertionError')) throw new Error('CSS drift was not detected');
+  requireCaught('test/tokens.test.ts', 'CSS drift was not detected');
   console.log('Caught independent CSS token drift');
 } finally { writeFileSync('tokens.css', css); }
 const geometry = readFileSync('scripts/marks.ts', 'utf8');
 try {
   writeFileSync('scripts/marks.ts', geometry.replace("${sheetRect(sheetGeometry.back, rose, backMask)}", ''));
   execFileSync(process.execPath, ['scripts/marks.ts']);
-  const result = spawnSync(process.execPath, ['--test', 'test/assets.test.ts'], { encoding: 'utf8' });
-  if (result.status !== 1 || !result.stdout.includes('AssertionError')) throw new Error('Missing copy sheet was not detected');
+  requireCaught('test/assets.test.ts', 'Missing copy sheet was not detected');
   console.log('Caught removed back sheet in the shared mark generator');
 } finally {
   writeFileSync('scripts/marks.ts', geometry);
@@ -70,8 +73,7 @@ const currentMark = currentGeometry.slice(currentGeometry.indexOf('function mark
 try {
   writeFileSync('scripts/marks.ts', currentGeometry.replace(currentMark, baselineMark));
   execFileSync(process.execPath, ['scripts/marks.ts']);
-  const result = spawnSync(process.execPath, ['--test', 'test/assets.test.ts'], { encoding: 'utf8' });
-  if (result.status !== 1 || !result.stdout.includes('AssertionError')) throw new Error('Milestone 1 monochrome regression was not detected');
+  requireCaught('test/assets.test.ts', 'Milestone 1 monochrome regression was not detected');
   console.log('Caught the actual Milestone 1 mark function revert with the monochrome pixel regression');
 } finally {
   writeFileSync('scripts/marks.ts', currentGeometry);

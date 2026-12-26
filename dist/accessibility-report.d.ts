@@ -16,5 +16,14 @@ export interface AccessibilityReport {
 }
 /** Obtain the SDK through its supported public module entry point, independent of argv and symlinks. */
 export declare function loadAccessibilityOutputSdk(): Promise<AccessibilityOutputSdk>;
+/** The injected or installed host, or undefined if it cannot account for output tokens. */
+export declare function accountingHost(sdk?: AccessibilityOutputSdk): Promise<AccessibilityOutputSdk | undefined>;
+/** Encode without custom TOON escaping, table logic or hand-written token estimates. */
+export declare function serialize(value: unknown, format: AccessibilityReport['format']): string;
+/** The encoded value and the host's token count for exactly that encoding. */
+export declare function accountedOutput(host: AccessibilityOutputSdk, value: Record<string, unknown> | object, format: AccessibilityReport['format']): {
+    text: string;
+    required: number;
+};
 /** Produce a complete report or a budget refusal retaining every failure count. */
 export declare function renderAccessibilityReport(input: unknown, sdk?: AccessibilityOutputSdk): Promise<AccessibilityReport>;

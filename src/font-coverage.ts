@@ -1,8 +1,8 @@
 /** Read-only coverage of the shipped outline renderer, with complete failure accounting. */
-import { encode } from '@toon-format/toon';
+import { outputOptions, plainRecord } from './request-data.js';
 import { escapeXml, MAX_TEXT_CODE_POINTS, supportsGlyph } from './text.js';
 import type { FontRole } from './text.js';
-import { loadAccessibilityOutputSdk } from './accessibility-report.js';
+import { accountedOutput, accountingHost, serialize } from './accessibility-report.js';
 import type { AccessibilityOutputSdk } from './accessibility-report.js';
 
 /** Proposed text is preserved verbatim: normalization and replacements are caller decisions. */
@@ -130,15 +130,7 @@ function invalid(path: string): never { throw new BoundaryError(path); }
 
 /** Copy only known own data properties, excluding prototypes, accessors and symbols. */
 function record(value: unknown, keys: readonly string[], path: string): Record<string, unknown> {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)
-    || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) invalid(path);
-  const result: Record<string, unknown> = Object.create(null);
-  for (const key of Reflect.ownKeys(value)) {
-    const descriptor = Object.getOwnPropertyDescriptor(value, key)!;
-    if (typeof key !== 'string' || !keys.includes(key) || !Object.hasOwn(descriptor, 'value')) invalid(path);
-    result[key] = descriptor.value;
-  }
-  return result;
+  return plainRecord(value, keys, () => invalid(path));
 }
 
 /** Parse once before evaluation, SDK loading or file output. */
@@ -164,9 +156,7 @@ export function parseFontCoverageRequest(input: unknown): FontCoverageRequest | 
       if (label.role !== 'mark' && label.role !== 'display' && label.role !== 'caption' && label.role !== 'body') invalid(`${path}.role`);
       labels.push({ locator: label.locator, text: label.text, role: label.role });
     }
-    return { version: 1, labels, ...(data.include_all === undefined ? {} : { include_all: data.include_all as boolean }),
-      ...(data.format === undefined ? {} : { format: data.format as 'json' | 'toon' }),
-      ...(data.budget === undefined ? {} : { budget: data.budget as number }) };
+    return { version: 1, labels, ...(data.include_all === undefined ? {} : { include_all: data.include_all as boolean }), ...outputOptions(data) };
   } catch (error) {
     return refusal('invalid_input', error instanceof BoundaryError ? error.path : '$',
       'Use FontCoverageRequest version 1: at most 100 dense labels, each with locator, text (up to 512 code points) and role; remove unknown fields/accessors. Use json|toon, a boolean include_all and an integer budget from 512 to 1000000.');
@@ -222,27 +212,18 @@ export function preflightFontCoverage(input: unknown): FontCoverageResult {
   return 'ok' in parsed ? parsed : evaluate(parsed);
 }
 
-/** Encode using the same serializer for core accounting and emitted bytes. */
-function serialize(result: unknown, format: FontCoverageReport['format']): string {
-  return `${format === 'json' ? JSON.stringify(result) : encode(result)}\n`;
-}
-
 /** Render complete failures or a typed budget refusal; reuse the supported lazy host loader. */
 export async function renderFontCoverageReport(input: unknown, sdk?: AccessibilityOutputSdk): Promise<FontCoverageReport> {
   const parsed = parseFontCoverageRequest(input);
   if ('ok' in parsed) return { result: parsed, text: serialize(parsed, 'json'), format: 'json' };
   const format = parsed.format ?? 'toon';
   const diagnosis = evaluate(parsed);
-  let host: AccessibilityOutputSdk;
-  try {
-    host = sdk ?? await loadAccessibilityOutputSdk();
-    if (typeof host.attachOutputTokenAccounting !== 'function') throw new TypeError('Unsupported SDK');
-  } catch {
+  const host = await accountingHost(sdk);
+  if (!host) {
     const result = { ...refusal('sdk_unavailable', '$', 'Install @unbrained/pm-cli >=2026.10.23 beside pm-brand, or inject its public output SDK.'), summary: diagnosis.summary };
     return { result, text: serialize(result, format), format };
   }
-  const text = serialize(diagnosis, format);
-  const required = host.attachOutputTokenAccounting(diagnosis, value => serialize(value, format)).token_accounting.total_estimated_tokens;
+  const { text, required } = accountedOutput(host, diagnosis, format);
   if (!Number.isSafeInteger(required) || required < 0 || required > 1_000_000_000) {
     const result = refusal('numeric_result', '$.required_budget', 'Use a host SDK that returns a finite non-negative integer token estimate.');
     return { result, text: serialize(result, format), format };

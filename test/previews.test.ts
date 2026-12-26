@@ -21,20 +21,19 @@ test('review previews render all 24 fixed lockups on the correct theme paper', (
       const expected = Buffer.from(renderPng(ogImage({ ...OG_PREVIEW_COPY, product: 'pm-web', theme })));
       assert.ok(readFileSync(join(output, `og-${theme}.png`)).equals(expected), `${theme}: OG preview uses shared copy`);
     }
-    for (const product of ['pm', 'web', 'gpt', 'mcp', 'search', 'swarm']) {
-      for (const family of ['lockup', 'lockup-mark']) {
-        for (const theme of ['light', 'dark'] as const) {
-          const name = `${family}-${product}-${theme}`;
-          const paper = tokenColor(theme, 'paper');
-          const source = readFileSync(`logo/${name}.svg`, 'utf8');
-          const expected = new Resvg(source, { background: paper }).render();
-          const actual = readFileSync(join(output, `${name}.png`));
-          assert.ok(actual.equals(expected.asPng()), `${name}: fixed source and paper`);
-          const png = actual.toString('base64');
-          const rendered = new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${expected.width}" height="${expected.height}"><image width="${expected.width}" height="${expected.height}" href="data:image/png;base64,${png}"/></svg>`).render();
-          const paperBytes = [1, 3, 5].map(index => parseInt(paper.slice(index, index + 2), 16));
-          assert.deepEqual([...rendered.pixels.subarray(0, 4)], [...paperBytes, 255], `${name}: opaque paper pixel`);
-        }
+    const families = ['pm', 'web', 'gpt', 'mcp', 'search', 'swarm'].flatMap(product => [`lockup-${product}`, `lockup-mark-${product}`]);
+    for (const theme of ['light', 'dark'] as const) {
+      for (const family of families) {
+        const name = `${family}-${theme}`;
+        const paper = tokenColor(theme, 'paper');
+        const source = readFileSync(`logo/${name}.svg`, 'utf8');
+        const expected = new Resvg(source, { background: paper }).render();
+        const actual = readFileSync(join(output, `${name}.png`));
+        assert.ok(actual.equals(expected.asPng()), `${name}: fixed source and paper`);
+        const png = actual.toString('base64');
+        const rendered = new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${expected.width}" height="${expected.height}"><image width="${expected.width}" height="${expected.height}" href="data:image/png;base64,${png}"/></svg>`).render();
+        const paperBytes = [1, 3, 5].map(index => parseInt(paper.slice(index, index + 2), 16));
+        assert.deepEqual([...rendered.pixels.subarray(0, 4)], [...paperBytes, 255], `${name}: opaque paper pixel`);
       }
     }
   } finally { rmSync(scratch, { recursive: true, force: true }); }

@@ -1,34 +1,12 @@
 /** Measure exact public tracker titles through the SDK on a read-only, non-git copy. */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { PmClient, attachOutputTokenAccounting } from '@unbrained/pm-cli/sdk';
+import { attachOutputTokenAccounting } from '@unbrained/pm-cli/sdk';
 import { preflightFontCoverage } from '../dist/font-coverage.js';
 import { renderFontCoverageReport } from 'pm-brand/font-coverage-report';
 import type { FontCoverageLabel } from '../dist/font-coverage.js';
+import { digest, openTracker } from './real-tracker.ts';
 
-/** Hash all copied tracker bytes, independent of SDK read-back normalization. */
-function digest(root: string): string {
-  const hash = createHash('sha256');
-  /** Include sorted relative names and every file's bytes, without changing modes. */
-  function visit(directory: string, relative: string): void {
-    for (const entry of readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      const name = `${relative}/${entry.name}`;
-      if (entry.isDirectory()) visit(join(directory, entry.name), name);
-      else { hash.update(name); hash.update(readFileSync(join(directory, entry.name))); }
-    }
-  }
-  visit(root, '');
-  return hash.digest('hex');
-}
-
-const tracker = process.argv[2];
-if (!tracker) throw new Error('Usage: node scripts/font-coverage-real-data.ts <read-only-tracker-root>');
-const root = resolve(tracker);
-const beforeDigest = digest(root);
-const client = new PmClient({ pmRoot: root, noExtensions: true });
-const before = await client.listAllComplete({ includeBody: true });
+const { root, beforeDigest, client, before } = await openTracker('scripts/font-coverage-real-data.ts <read-only-tracker-root>');
 const totals = { items: before.items.length, labels: 0, failed: 0, code_points: 0, supported: 0, unsupported: 0, invalid: 0, batches: 0 };
 const reports: { format: string; estimated_tokens: number; bytes: number; outcome: string }[] = [];
 const labels: FontCoverageLabel[] = before.items.map(item => ({ locator: item.id, text: item.title, role: 'display' }));

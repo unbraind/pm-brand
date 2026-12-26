@@ -1,11 +1,13 @@
 import { testTime } from './support/time.ts';
 import { testDepth } from './support/depth.ts';
+import { pick, seededRandom } from './support/random.ts';
+import { scratchTracker } from './support/tracker.ts';
+import { assertWire } from './support/wire.ts';
 /** Review regressions: topology must survive anchoring, and grammar precedes normalization. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseStaticSvg } from '../dist/static-svg.js';
 import { parseXml } from '@rgrove/parse-xml';
@@ -24,14 +26,21 @@ function check(result: SemanticAssetResult, expected: string): void {
   else assert.ok(result.findings.some(row => row.field === expected), `Missing ${expected}: ${JSON.stringify(result)}`);
 }
 
+/** Take one unit out of whichever parent holds it. */
+function remove(model: Record<string, string[]>, id: string): void {
+  for (const key of Object.keys(model)) model[key] = model[key].filter(entry => entry !== id);
+}
+
+/** Move one unit to a random position of a parent. */
+function move(model: Record<string, string[]>, id: string, parent: string, next: () => number): void {
+  remove(model, id);
+  model[parent].splice(next() % (model[parent].length + 1), 0, id);
+}
+
 test('review topology and lexical corpus agrees across SDK and both complete wire encodings', async () => {
   for (const row of semanticReviewCases()) {
     const result = compareSemanticAssets(row.request); check(result, row.expected);
-    for (const format of ['json', 'toon'] as const) {
-      const report = await renderSemanticAssetReport({ ...row.request, format, budget: 1000000 }, sdk);
-      assert.deepEqual(report.result, result, row.name);
-      assert.deepEqual(format === 'json' ? JSON.parse(report.text) : decode(report.text), result, row.name);
-    }
+    await assertWire(row.request, result, row.name);
   }
 });
 
@@ -41,10 +50,7 @@ test('renderer acceptance gates every original document and retains bounded nati
     Resvg.prototype.render = function () { throw new Error('Semantic validation must never rasterize'); };
     for (const row of semanticReviewCases().filter(entry => entry.name.startsWith('renderer-'))) {
       const result = compareSemanticAssets(row.request); check(result, row.expected);
-      for (const format of ['json', 'toon'] as const) {
-        const report = await renderSemanticAssetReport({ ...row.request, format, budget: 1000000 }, sdk);
-        assert.deepEqual(format === 'json' ? JSON.parse(report.text) : decode(report.text), result);
-      }
+      await assertWire(row.request, result);
     }
     for (const side of ['before', 'after'] as const) {
       const valid = '<svg xmlns="http://www.w3.org/2000/svg"/>';
@@ -72,10 +78,9 @@ test('renderer acceptance gates every original document and retains bounded nati
 });
 
 test('renderer mutation model refuses all rejected namespace prefix entity quote and nesting variants', async () => {
-  let seed = 0x6a7e, replays = 0, rejected = 0, accepted = 0, xmlRefusals = 0;
+  let replays = 0, rejected = 0, accepted = 0, xmlRefusals = 0;
   const domains = new Set<number>();
-  /** Reproducible mutations and replays of older original byte strings. */
-  const next = (): number => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed >>> 8; };
+  const next = seededRandom(0x6a7e);
   for (let sequence = 0; sequence < testDepth(500); sequence++) {
     const valid = `<svg xmlns="http://www.w3.org/2000/svg" width="${1 + next() % 100}" height="20"><g><rect width="10" height="10"/></g><text>A&amp;B</text></svg>`;
     const history: { source: string; domain: number }[] = [{ source: valid, domain: 0 }];
@@ -90,7 +95,7 @@ test('renderer mutation model refuses all rejected namespace prefix entity quote
         : domain === 3 ? valid.replace('height="20"', ['height=20', 'height="20', "height='20'", 'height="20"', 'height=\"20\''][variant])
         : [valid.replace('</g>', '</rect>'), valid + valid, valid.replace('</svg>', ''), valid, valid.replace('<g>', '<g><g>').replace('</g>', '</g></g>')][variant];
       let state = { source, domain };
-      if (next() % 5 === 0) { state = history[next() % history.length]; replays++; }
+      if (next() % 5 === 0) { state = pick(history, next); replays++; }
       history.push(state); domains.add(state.domain);
       let nativeAccepted = true;
       try { new Resvg(state.source, { font: { loadSystemFonts: false }, logLevel: 'off' }); } catch { nativeAccepted = false; }
@@ -105,10 +110,7 @@ test('renderer mutation model refuses all rejected namespace prefix entity quote
           }
         }
         else { assert.ok(!result.ok); assert.equal(result.code, 'unsupported_svg'); assert.equal(result.path, `$.${side}`); rejected++; }
-        for (const format of ['json', 'toon'] as const) {
-          const report = await renderSemanticAssetReport({ ...request, format, budget: 1000000 }, sdk);
-          assert.deepEqual(format === 'json' ? JSON.parse(report.text) : decode(report.text), result);
-        }
+        await assertWire(request, result);
       }
     }
   }
@@ -142,16 +144,15 @@ test('namespace model agrees with independent SVG geometry across depth-selected
     return `<${root} xmlns:${model.prefix}="http://www.w3.org/2000/svg"${declaration(model.root === 0 ? 2 : model.root === 1 ? 0 : 1)} width="20" height="20">${body}</${root}>`;
   };
   const canonical = render({ root: 0, prefix: 's', qualified: [false, false, false, false], declarations: [0, 0, 0, 0] });
-  let seed = 0x4e534d, replays = 0, refused = 0, accepted = 0;
+  let replays = 0, refused = 0, accepted = 0;
   const domains = new Set<string>();
-  /** Reproducible transitions through namespace declarations, QName identity and older inputs. */
-  const next = (): number => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed >>> 8; };
+  const next = seededRandom(0x4e534d);
   for (let sequence = 0; sequence < testDepth(500); sequence++) {
     let model: Model = { root: next() % 3, prefix: ['s', 'constructor', '__proto__'][next() % 3], qualified: [true, true, true, true], declarations: [0, 0, 0, 0] };
     const history = [structuredClone(model)];
     for (let step = 0; step < 8; step++) {
       const slot = next() % 4;
-      if (next() % 5 === 0) { model = structuredClone(history[next() % history.length]); replays++; }
+      if (next() % 5 === 0) { model = structuredClone(pick(history, next)); replays++; }
       else { model.qualified[slot] = next() % 2 === 0; model.declarations[slot] = next() % 3; model.root = next() % 3; }
       history.push(structuredClone(model));
       const source = render(model), geometry = new Resvg(source, options).innerBBox();
@@ -160,10 +161,7 @@ test('namespace model agrees with independent SVG geometry across depth-selected
       if (geometry) { assert.equal(geometry.width, 10); check(result, 'unchanged'); accepted++; }
       else { check(result, 'unsupported_semantics'); refused++; }
       domains.add(String(model.root));
-      for (const format of ['json', 'toon'] as const) {
-        const report = await renderSemanticAssetReport({ ...request, format, budget: 1000000 }, sdk);
-        assert.deepEqual(format === 'json' ? JSON.parse(report.text) : decode(report.text), result);
-      }
+      await assertWire(request, result);
     }
   }
   assert.ok(replays > testDepth(500)); assert.ok(refused > testDepth(500)); assert.ok(accepted > testDepth(500)); assert.equal(domains.size, 3);
@@ -221,9 +219,8 @@ test('XML conformance retains decoded source values and distinguishes changed CD
 
 test('equivalent XML serialization model replays depth-selected random SVG sequences without semantic changes', async () => {
   const alphabet = ['A', 'B', ']]>', '<&', '"', "'", '🚀', 'é', '\u00a0', '\u2028', ' '];
-  let seed = 0x5e21a1, replays = 0;
-  /** Deterministic independent source-value schedule. */
-  const next = (): number => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed >>> 8; };
+  let replays = 0;
+  const next = seededRandom(0x5e21a1);
   /** Serialize raw values without reading or normalizing comparator state. */
   const escape = (value: string, mode: number): string => [...value].map(char => mode === 2 ? `&#${char.codePointAt(0)};`
     : mode === 3 ? `&#x${char.codePointAt(0)!.toString(16)};`
@@ -248,16 +245,13 @@ test('equivalent XML serialization model replays depth-selected random SVG seque
     let model: Model = { label: value(), title: value(), text: value(), x: next() % 100, fill: next() % 2 ? '#ff0000' : '#ffffff' };
     const history = [structuredClone(model)];
     for (let step = 0; step < 8; step++) {
-      if (next() % 5 === 0) { model = structuredClone(history[next() % history.length]); replays++; }
+      if (next() % 5 === 0) { model = structuredClone(pick(history, next)); replays++; }
       else { model = { ...model, label: value(), text: value() }; }
       history.push(structuredClone(model));
       const request = { version: 1, before: serialize(model, 0), after: serialize(model, next() % 8) };
       const result = compareSemanticAssets(request); check(result, 'unchanged');
       const parsed = parseStaticSvg(request.after); assert.ok(Array.isArray(parsed)); assert.equal(parsed[0].fields['aria-label'], model.label);
-      for (const format of ['json', 'toon'] as const) {
-        const report = await renderSemanticAssetReport({ ...request, format, budget: 1000000 }, sdk);
-        assert.deepEqual(format === 'json' ? JSON.parse(report.text) : decode(report.text), result);
-      }
+      await assertWire(request, result);
     }
   }
   assert.ok(replays > testDepth(500));
@@ -279,9 +273,8 @@ test('document boundary references agree with the independent XML parser and pre
 
 test('document context model preserves lexical boundaries across depth-selected replay sequences', async () => {
   const document = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>';
-  let seed = 0xd0c, replays = 0, refused = 0;
-  /** Deterministic independent input schedule, including older source replays. */
-  const next = (): number => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed >>> 8; };
+  let replays = 0, refused = 0;
+  const next = seededRandom(0xd0c);
   type State = { source: string; legal: boolean };
   for (let sequence = 0; sequence < testDepth(500); sequence++) {
     const history: State[] = [{ source: document, legal: true }];
@@ -292,17 +285,14 @@ test('document context model preserves lexical boundaries across depth-selected 
       let state: State = { legal: where >= 2, source: where === 0 ? `${noise}${ref}${document}`
         : where === 1 ? `${document}${ref}${noise}` : where === 2 ? `${noise}${document}${noise}`
         : where === 3 ? document.replace('<rect', `${ref}<rect`) : document.replace('<svg xmlns="http://www.w3.org/2000/svg" ', `<svg xmlns="http://www.w3.org/2000/svg" aria-label="A${ref}B" `) };
-      if (next() % 5 === 0) { state = history[next() % history.length]; replays++; }
+      if (next() % 5 === 0) { state = pick(history, next); replays++; }
       history.push(state);
       const request = { version: 1, before: next() % 2 ? document : state.source, after: state.source };
       const result = compareSemanticAssets(request);
       assert.equal(result.ok, state.legal);
       if (state.legal) assert.doesNotThrow(() => new Resvg(state.source, { font: { loadSystemFonts: false } }));
       else { check(result, 'unsupported_svg'); assert.throws(() => new Resvg(state.source, { font: { loadSystemFonts: false } })); refused++; }
-      for (const format of ['json', 'toon'] as const) {
-        const report = await renderSemanticAssetReport({ ...request, format, budget: 1000000 }, sdk);
-        assert.deepEqual(format === 'json' ? JSON.parse(report.text) : decode(report.text), result);
-      }
+      await assertWire(request, result);
     }
   }
   assert.ok(replays > testDepth(500)); assert.ok(refused > testDepth(500) * 2);
@@ -332,10 +322,9 @@ test('metadata model preserves ordered title and description membership across d
     const content = (parent: typeof parents[number]): string => model[parent].map(id => `<${tags.get(id)} id="${id}">${id} label</${tags.get(id)}>`).join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" id="root" role="img">${content('root')}<g id="group" role="img">${content('group')}<rect/></g><g id="outline" data-text="A" role="img">${content('outline')}<path d="M0 0L1 1"/></g></svg>`;
   };
-  let seed = 0xa11c, replays = 0, changes = 0;
+  let replays = 0, changes = 0;
   const covered = new Set<string>();
-  /** Reproducible operation choice independent of the implementation. */
-  const next = (): number => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed >>> 8; };
+  const next = seededRandom(0xa11c);
   for (let sequence = 0; sequence < testDepth(500); sequence++) {
     let model: Model = { root: ['t0', 'd0', 't1', 'd1'], group: ['t2', 'd2'], outline: ['t3', 'd3'] };
     const history = [structuredClone(model)];
@@ -344,17 +333,12 @@ test('metadata model preserves ordered title and description membership across d
       const active = parents.flatMap(key => model[key]);
       if (action === 0) model[parent].reverse();
       else if (action === 1 && active.length) {
-        const id = active[next() % active.length];
-        for (const key of parents) model[key] = model[key].filter(entry => entry !== id);
-        model[parent].splice(next() % (model[parent].length + 1), 0, id);
+        move(model, pick(active, next), parent, next);
       } else if (action === 2) {
         const absent = [...tags.keys()].filter(id => !active.includes(id));
-        if (absent.length) model[parent].splice(next() % (model[parent].length + 1), 0, absent[next() % absent.length]);
-      } else if (action === 3) { model = structuredClone(history[next() % history.length]); replays++; }
-      else if (active.length) {
-        const id = active[next() % active.length];
-        for (const key of parents) model[key] = model[key].filter(entry => entry !== id);
-      }
+        if (absent.length) model[parent].splice(next() % (model[parent].length + 1), 0, pick(absent, next));
+      } else if (action === 3) { model = structuredClone(pick(history, next)); replays++; }
+      else if (active.length) remove(model, pick(active, next));
       history.push(structuredClone(model));
       const expected = parents.flatMap(key => ['title', 'desc'].flatMap(tag => {
         const a = before[key].filter(id => tags.get(id) === tag), b = model[key].filter(id => tags.get(id) === tag);
@@ -370,10 +354,7 @@ test('metadata model preserves ordered title and description membership across d
       assert.equal(result.findings.filter(row => row.field === 'paint_order').length, 0);
       changes += expected.length;
       for (const row of expected) covered.add(`${row.locator}/${row.field}`);
-      for (const format of ['json', 'toon'] as const) {
-        const report = await renderSemanticAssetReport({ version: 1, before: render(before), after: render(model), format, budget: 1000000 }, sdk);
-        assert.deepEqual(format === 'json' ? JSON.parse(report.text) : decode(report.text), result);
-      }
+      await assertWire({ version: 1, before: render(before), after: render(model) }, result);
     }
   }
   assert.ok(replays > testDepth(500)); assert.equal(covered.size, 6); assert.ok(changes > 0);
@@ -393,9 +374,8 @@ test('topology model detects retained parent and order changes amid membership c
   const membership = (model: Model): Map<string, string> => new Map(parents.flatMap(parent => model[parent].map(id => [id, `#${parent}`] as const)));
   /** Paint order ignores descriptive metadata but retains all other common children. */
   const paint = (model: Model, parent: typeof parents[number]): string[] => [...(parent === 'root' ? ['one', 'two'] : []), ...model[parent]].filter(id => id !== 'title' && id !== 'desc');
-  let seed = 0x71ee, replays = 0, transitions = 0;
-  /** Deterministic operation schedule independent of host randomness. */
-  const next = (): number => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed >>> 8; };
+  let replays = 0, transitions = 0;
+  const next = seededRandom(0x71ee);
   for (let sequence = 0; sequence < testDepth(500); sequence++) {
     let model: Model = { root: ['constructor'], one: ['rect', 'text', 'title'], two: ['circle', 'desc', 'outline'] };
     const history: Model[] = [structuredClone(model)];
@@ -403,19 +383,15 @@ test('topology model detects retained parent and order changes amid membership c
       const previous = structuredClone(model), parent = parents[next() % parents.length], action = next() % 5;
       const active = [...membership(model).keys()];
       if (action === 0 && active.length) {
-        const id = active[next() % active.length];
-        for (const key of parents) model[key] = model[key].filter(entry => entry !== id);
-        model[parent].splice(next() % (model[parent].length + 1), 0, id);
+        move(model, pick(active, next), parent, next);
       } else if (action === 1) {
         const absent = [...units.keys()].filter(id => !active.includes(id));
-        if (absent.length) model[parent].push(absent[next() % absent.length]);
+        if (absent.length) model[parent].push(pick(absent, next));
       } else if (action === 2) model[parent].reverse();
-      else if (action === 3) { model = structuredClone(history[next() % history.length]); replays++; }
-      else if (active.length) {
-        const id = active[next() % active.length];
-        for (const key of parents) model[key] = model[key].filter(entry => entry !== id);
-      }
-      history.push(structuredClone(model)); transitions++;
+      else if (action === 3) { model = structuredClone(pick(history, next)); replays++; }
+      else if (active.length) remove(model, pick(active, next));
+      transitions++;
+      history.push(structuredClone(model));
       const left = membership(previous), right = membership(model);
       const expectedParents = [...left].filter(([id, value]) => right.has(id) && right.get(id) !== value)
         .map(([id, value]) => [`#${id}`, value, right.get(id)]).sort();
@@ -430,10 +406,7 @@ test('topology model detects retained parent and order changes amid membership c
       assert.deepEqual(result.findings.filter(row => row.field === 'paint_order').map(row => row.locator).sort(), expectedOrder);
       assert.equal(result.findings.filter(row => row.field === 'element').length,
         [...left.keys()].filter(id => !right.has(id)).length + [...right.keys()].filter(id => !left.has(id)).length);
-      for (const format of ['json', 'toon'] as const) {
-        const report = await renderSemanticAssetReport({ version: 1, before: render(previous), after: render(model), format, budget: 1000000 }, sdk);
-        assert.deepEqual(format === 'json' ? JSON.parse(report.text) : decode(report.text), result);
-      }
+      await assertWire({ version: 1, before: render(previous), after: render(model) }, result);
     }
   }
   assert.equal(transitions, testDepth(500) * 8); assert.ok(replays > testDepth(500));
@@ -465,10 +438,7 @@ test('numeric lexical validation refuses long malformed scalars within a bounded
 });
 
 test('review classes reach the actual CLI in a non-git tracker with no git executable', async t => {
-  const root = mkdtempSync(join(tmpdir(), 'brand-review-cli-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const client = new sdk.PmClient({ pmRoot: join(root, '.agents/pm'), noExtensions: true });
-  await client.init('review', { defaults: true, withPackages: false, mergeFence: false, agentGuidance: 'skip' });
+  const { root, client } = await scratchTracker(t, 'brand-review-cli-', 'review');
   const baseline = (await client.listAllComplete({ includeBody: true })).items;
   const bin = join(root, 'empty-bin'); mkdirSync(bin);
   for (const row of packedSemanticReviewCases()) for (const format of ['json', 'toon'] as const) {

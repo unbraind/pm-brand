@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Refuse duplicated code in the release check ([pm-brand-duplication-gate](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/tasks/pm-brand-duplication-gate.toon))
+
 ## 2026.12.26 - 2026-12-26
 
 ### Other

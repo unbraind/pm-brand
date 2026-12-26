@@ -1,5 +1,6 @@
 /** Deterministic font geometry and safe SVG text handling. */
 import { fontData } from './font-data.js';
+import { glyphRun } from './glyph-run.js';
 /** Supported font roles; all outlines come from the pinned OFL sources. */
 export type FontRole = keyof typeof fontData;
 /** An outline with an advance measured in font units. */
@@ -63,13 +64,7 @@ export function textWidth(text: string, role: FontRole, size: number, measure = 
 export function textPaths(text: string, role: FontRole, x: number, y: number, size: number): string {
   escapeXml(text);
   const face: Face = fontData[role];
-  let cursor = x;
-  return [...text].map(char => {
-    const glyph = glyphFor(role, char);
-    const path = `<path transform="translate(${cursor.toFixed(3)} ${y}) scale(${size / face.em} ${-size / face.em})" d="${glyph.d}"/>`;
-    cursor += glyph.advance * size / face.em;
-    return path;
-  }).join('');
+  return glyphRun([...text].map(char => glyphFor(role, char)), face.em, x, y, size);
 }
 
 /** Fit bounded text in linear time using cumulative advances at complete grapheme boundaries. */

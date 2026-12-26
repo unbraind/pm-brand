@@ -93,6 +93,7 @@
     "c8": "12.0.0",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
+    "jscpd": "5.4.4",
     "pm-changelog": "2026.12.22",
     "pm-ops": "2026.12.23",
     "typescript": "7.1.2",
@@ -110,6 +111,7 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.check.json",
     "test": "npm run build && node --test test/*.test.ts",
     "lint": "node scripts/lint.ts",
+    "duplication": "node scripts/duplication-gate.ts",
     "docstring": "node scripts/docstrings.ts",
     "coverage": "npm run build && node scripts/coverage.ts",
     "font-budget": "node scripts/font-budget.ts",
@@ -121,7 +123,7 @@
     "changelog:full": "pm-changelog --dependency-updates --pm-root .agents/pm --mode replace --output CHANGELOG.md --all-release-tags  --status closed,in_progress --item-url-base https://github.com/unbraind/pm-brand/blob/main/.agents/pm --pm-bin ./node_modules/.bin/pm --pm-arg=--output-budget --pm-arg=unbounded --pm-arg=--output-limit --pm-arg=unbounded --release-version-from-package --date-from-version --include-empty",
     "changelog:check": "pm-changelog --dependency-updates --pm-root .agents/pm --mode replace --output CHANGELOG.md --all-release-tags  --status closed,in_progress --item-url-base https://github.com/unbraind/pm-brand/blob/main/.agents/pm --pm-bin ./node_modules/.bin/pm --pm-arg=--output-budget --pm-arg=unbounded --pm-arg=--output-limit --pm-arg=unbounded --check --release-version-from-package --date-from-version --include-empty",
     "release:notes": "pm-changelog --dependency-updates --pm-root .agents/pm --mode replace --stdout --all-release-tags  --status closed,in_progress --item-url-base https://github.com/unbraind/pm-brand/blob/main/.agents/pm --pm-bin ./node_modules/.bin/pm --pm-arg=--output-budget --pm-arg=unbounded --pm-arg=--output-limit --pm-arg=unbounded --release-version-from-package --date-from-version --include-empty",
-    "release:check": "npm run identity:check && pm health --strict-exit --require-merge-drivers && npm run typecheck && npm run lint && npm run build:check && npm run build && npm run docstring && npm run font-budget && npm run assets:check && npm run banners:check && npm run coverage && npm run audit:prod && npm run pack:dry-run && npm run changelog:check && npm run test:install",
+    "release:check": "npm run identity:check && pm health --strict-exit --require-merge-drivers && npm run typecheck && npm run lint && npm run duplication && npm run build:check && npm run build && npm run docstring && npm run font-budget && npm run assets:check && npm run banners:check && npm run coverage && npm run audit:prod && npm run pack:dry-run && npm run changelog:check && npm run test:install",
     "test:install": "node scripts/acceptance.ts",
     "assets:check": "node scripts/assets-check.ts",
     "build:check": "node scripts/dist-check.ts",
@@ -178,5 +180,9 @@
     "test-exclude": {
       "glob": "14.0.9"
     }
+  },
+  "duplicationGate": {
+    "threshold": 0,
+    "minTokens": 50
   }
 }

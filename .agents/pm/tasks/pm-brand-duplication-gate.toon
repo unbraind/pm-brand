@@ -1,0 +1,24 @@
+id: pm-brand-duplication-gate
+title: Refuse duplicated code in the release check
+description: "pm-brand was the last fleet package without the duplication gate. jscpd reported 37 duplicate blocks with 219 lines, 3.34 percent: request checks, text drawing, token values of both themes, proof scripts and model tests."
+type: Task
+status: closed
+priority: 2
+tags[2]: quality,refactor
+created_at: "2026-12-26T10:37:04.722Z"
+updated_at: "2026-12-26T10:39:05.967Z"
+closed_at: "2026-12-26T10:39:05.087Z"
+completed_at: "2026-12-26T10:39:05.087Z"
+author: claude-orchestrator
+estimated_minutes: 90
+acceptance_criteria: "npm run duplication runs in the release check with a limit of 0 percent and passes. Token values, published types and generated logos stay identical. All tests pass."
+files[5]{path,scope,note}:
+  scripts/duplication-gate.ts,project,gate
+  scripts/proof-copy.ts,project,shared proof setup
+  src/glyph-run.ts,project,shared text drawing
+  src/request-data.ts,project,shared request checks
+  test/support/wire.ts,project,shared output comparison
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  npm run duplication,project,120,claude-orchestrator,"2026-12-26T10:39:04.111Z",local_mutation,ci/duplication-gate
+close_reason: "Done: npm run duplication reports 0 of 6498 lines and runs in the release check. The token values and dist/tokens.d.ts are byte for byte as before, and the mark generator writes the same files. All 152 tests, three proof scripts and both data scripts pass."
+body: ""

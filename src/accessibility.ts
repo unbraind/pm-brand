@@ -1,5 +1,6 @@
 /** Diagnose resolved consumer compositions without loading a tracker or the pm host. */
 import { contrast, parseColor } from './contrast.js';
+import { outputOptions, plainRecord } from './request-data.js';
 import { tokens } from './tokens.js';
 import type { Theme, TokenName } from './tokens.js';
 
@@ -133,17 +134,9 @@ function refuse(code: AccessibilityRefusal['code'], path: string, remedy: string
 
 /** Accept only plain data objects with exactly the declared keys and data properties. */
 function record(value: unknown, keys: readonly string[], path: string): Record<string, unknown> {
-  if (value === null || typeof value !== 'object' || Array.isArray(value) || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) {
-    refuse('invalid_input', path, 'Supply a plain object matching AccessibilityRequest version 1.');
-  }
-  const data: Record<string, unknown> = Object.create(null);
-  for (const key of Reflect.ownKeys(value)) {
-    if (typeof key !== 'string' || !keys.includes(key) || !Object.hasOwn(Object.getOwnPropertyDescriptor(value, key)!, 'value')) {
-      refuse('invalid_input', path, 'Remove unknown fields, symbols and accessors; use the documented schema.');
-    }
-    data[key] = Object.getOwnPropertyDescriptor(value, key)!.value;
-  }
-  return data;
+  return plainRecord(value, keys, reason => refuse('invalid_input', path, reason === 'shape'
+    ? 'Supply a plain object matching AccessibilityRequest version 1.'
+    : 'Remove unknown fields, symbols and accessors; use the documented schema.'));
 }
 
 /** Validate a computed role once, retaining exact values for repair evidence. */
@@ -206,8 +199,7 @@ export function parseAccessibilityRequest(value: unknown): AccessibilityRequest 
         foreground: role(pair.foreground, `${path}.foreground`, pair.theme, false),
         background: role(pair.background, `${path}.background`, pair.theme, true) });
     }
-    return { version: 1, pairs, ...(data.format === undefined ? {} : { format: data.format as 'json' | 'toon' }),
-      ...(data.budget === undefined ? {} : { budget: data.budget as number }) };
+    return { version: 1, pairs, ...outputOptions(data) };
   } catch (error) {
     if (error instanceof BoundaryError) return error.refusal;
     return createAccessibilityRefusal('invalid_input', '$', 'Supply plain data matching AccessibilityRequest; object inspection failed.');

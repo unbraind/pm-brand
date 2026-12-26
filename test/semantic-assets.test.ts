@@ -1,11 +1,12 @@
 import { testTime } from './support/time.ts';
 import { testDepth } from './support/depth.ts';
+import { seededRandom } from './support/random.ts';
+import { nativeState, scratchTracker } from './support/tracker.ts';
 /** Static asset semantics, strict refusals, wire round trips and real SDK read-back invariants. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import { parseXml } from '@rgrove/parse-xml';
@@ -19,7 +20,6 @@ import { parseStaticSvg } from '../dist/static-svg.js';
 import { banner } from '../dist/banner.js';
 import { ogImage } from '../dist/og.js';
 import { textPaths } from '../dist/text.js';
-import { readFileSync } from 'node:fs';
 
 /** Narrow successful comparisons while displaying refusal evidence. */
 function success(result: SemanticAssetResult): SemanticAssetDiagnosis {
@@ -198,10 +198,7 @@ test('emitted numbers remain finite and in range under extreme IEEE-754 fuzz', a
 });
 
 test('CLI compares assets in a non-git tracker with no git executable or raster generation', async t => {
-  const root = mkdtempSync(join(tmpdir(), 'brand-semantic-cli-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const client = new sdk.PmClient({ pmRoot: join(root, '.agents/pm'), noExtensions: true });
-  await client.init('asset', { defaults: true, withPackages: false, mergeFence: false, agentGuidance: 'skip' });
+  const { root } = await scratchTracker(t, 'brand-semantic-cli-', 'asset');
   const noGit = join(root, 'empty-bin'); mkdirSync(noGit);
   const fixture = join(root, 'assets.json'), cli = resolve('dist/cli.js');
   for (const [input, status] of [[request(), 0], [request(asset(), asset('#f00', 'Re…')), 1], [null, 2]] as const) {
@@ -219,10 +216,7 @@ test('CLI compares assets in a non-git tracker with no git executable or raster 
 });
 
 test('seeded model sequences replay older assets and read all native state back through the real SDK', async t => {
-  const root = mkdtempSync(join(tmpdir(), 'brand-semantic-model-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const pmRoot = join(root, '.agents/pm'), client = new sdk.PmClient({ pmRoot, noExtensions: true });
-  await client.init('asset', { defaults: true, withPackages: false, mergeFence: false, agentGuidance: 'skip' });
+  const { pmRoot, client } = await scratchTracker(t, 'brand-semantic-model-', 'asset');
   const unset = ['goal', 'objective', 'sprint', 'release', 'blocked_by', 'assignee', 'reviewer'];
   const parent = await client.create({ title: 'Parent', type: 'Task', clearDeps: true, unset: ['parent', ...unset] });
   await client.focus(parent.item.id);
@@ -230,12 +224,9 @@ test('seeded model sequences replay older assets and read all native state back 
     tags: 'alpha,beta', priority: 1, risk: 'low', confidence: 'high', estimatedMinutes: '30', acceptanceCriteria: 'Visible', definitionOfReady: 'Supplied',
     dep: [`id=${parent.item.id},kind=related_to`], file: ['path=src/Label.ts'], doc: ['path=docs/semantic-assets.md'],
     comment: ['text=Comment'], note: ['text=Note'], learning: ['text=Learning'], unset });
-  const located = await sdk.locateItem(pmRoot, child.item.id); assert.ok(located);
-  const nativeModel = structuredClone((await sdk.readLocatedItem(located)).document);
-  const wholeModel = (await client.listAllComplete({ includeBody: true })).items;
-  let seed = 0x5eeda, replays = 0;
-  /** Stable pseudo-random transitions exercise six independent operations. */
-  const next = (): number => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed >>> 8; };
+  const { located, nativeModel, wholeModel } = await nativeState(client, pmRoot, child.item.id);
+  let replays = 0;
+  const next = seededRandom(0x5eeda);
   for (let sequence = 0; sequence < testDepth(500); sequence++) {
     let model = { color: '#ffffff', text: 'Ready', x: 0, label: 'Status' };
     const history = [structuredClone(model)];
