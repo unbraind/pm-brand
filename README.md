@@ -411,7 +411,8 @@ path-based asset is derived from them. Rebuild image snapshots only after review
 an intentional design change.
 
 `npm run changelog:full` renders the selected package release with explicit
-`--include-empty`, package-version and version-derived date inputs. The release workflow is dormant unless the owner explicitly
+`--include-empty`, package-version and version-derived date inputs. `npm run release:notes` prints the section of
+the current version alone, which becomes the text of the GitHub Release. The release workflow is dormant unless the owner explicitly
 sets the repository variable `PM_RELEASE_APPROVED=true`. Local npm publishing runs
 the prepublish checks and requires maintainer npm authentication. Dependabot
 scheduling is configured, but auto-merge has its own dormant opt-in while branch
