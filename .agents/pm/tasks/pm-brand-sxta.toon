@@ -2,12 +2,18 @@ id: pm-brand-sxta
 title: Adopt the stable TypeScript sync and ast import paths for the 7.1 dependency bump
 description: ""
 type: Task
-status: open
+status: closed
 priority: 2
 tags[1]: "gh:unbraind/pm-brand#122"
 created_at: "2026-12-22T07:53:59.937Z"
-updated_at: "2026-12-22T09:32:35.684Z"
+updated_at: "2026-12-26T14:58:18.490Z"
+closed_at: "2026-12-26T14:58:18.473Z"
+completed_at: "2026-12-22T10:39:49.000Z"
 author: pi-glm
+release: v2026.12.23
+resolution: "Duplicate of #122, which the changelog already lists. Brand adopted the stable TypeScript 7.1 import paths and refreshed the browser API baseline checked by its regression test."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-26: scripts/public-api-compatibility.ts:8; package-lock.json:30; test/browser.test.ts:21"
 comments[3]{created_at,author,text}:
   "2026-12-22T07:54:11.965Z",pi-glm,"The dependency-group bump moves typescript to 7.1.2, which drops the unstable/ export path: scripts/public-api-compatibility.ts must import from typescript/sync and typescript/ast instead. Verified the 7.1.2 exports map exposes ./sync and ./ast and that every used symbol (API, SymbolFlags, Snapshot, createScanner, SyntaxKind, the is* guards) has a stable twin."
   "2026-12-22T08:41:47.138Z",pi-glm,"Revert proof: with the import migration reverted but the refreshed fixture kept, the repo's check typecheck fails with TS2307 (typescript/unstable/sync and typescript/unstable/ast no longer resolve under 7.1.2); with the fixture reverted but the migration kept, test/browser.test.ts fails deep-equal on the recorded baseline (declaration token digests and pm-cli bundle chunk edges changed with the bumped toolchain). Restored, both pass."
@@ -16,4 +22,5 @@ files[1]{path,scope}:
   scripts/public-api-compatibility.ts,project
 tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   "env HOME=$(mktemp -d) GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 npm run release:check",project,pi-glm,"2026-12-22T08:41:53.642Z",local_mutation,dependabot/npm_and_yarn/dependencies-a57df71bf8
+close_reason: "Duplicate of #122, which the changelog already lists. Brand adopted the stable TypeScript 7.1 import paths and refreshed the browser API baseline checked by its regression test."
 body: ""
