@@ -1,0 +1,21 @@
+id: pm-brand-github-77eb01e83ccf-9
+title: "Refine PM brand palette toward Unbrained’s red, black and white identity"
+description: "GH issue #9: https://github.com/unbraind/pm-brand/issues/9 · author @unbraind · created 2026-10-18T14:46:20Z · updated 2026-10-18T14:48:06Z"
+type: Issue
+status: open
+priority: 2
+tags[2]: "gh:unbraind/pm-brand#9","github_author:unbraind"
+created_at: "2026-10-18T14:46:20Z"
+updated_at: "2026-12-26T14:32:10.682Z"
+author: pm-github
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-10-18T14:46:20Z"
+github_link_only: false
+github_number: 9
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-10-18T14:48:06Z"
+github_url: "https://github.com/unbraind/pm-brand/issues/9"
+body: "## Owner request and scope\nSteve requested this on 18 October 2026. He considers pm-brand a **great starting point** and explicitly does **not** want to change it too much. The priority is family resemblance to his personal/Unbrained identity, **at least through the palette**: he strongly dislikes the current violet and blue. This is a targeted design refinement, not a wholesale rebrand.\n\n## Inspected baseline\nREADME describes Triplicate: cool form paper, carbon-blue ink, canary/rose copies and violet stamp ink. In `tokens.css`, paper is #F3F5F8, carbon #1B2340, stamp #5B3FC4; dark surfaces are #0F1528 / #171F37.\nRetain the useful existing identity, product mark, layout foundations, self-hosted typography, shared tokens, generators and accessibility checks unless a specific change is justified and reviewed.\n\n## Palette direction\n- **Red, black and white** are the preferred core family; replace the blue/violet-led feel.\n- Exact color values are not yet selected. Show light/dark previews before finalizing them.\n- Brand accents must remain distinguishable from destructive/error semantics. Preserve labeled status meanings and contrast; not every functional color must become red.\n\n## Personal visual context — guidance, not mandatory redesign scope\nAuthentic, bold, colorful, dynamic, technically playful; **benevolent mischief** means friendly, well-intentioned quirks.\nClean 1990s/2000s skate influence and movie-poster composition inform the preferred personal site concepts: expressive typography, deliberate slight irregularity and strong contrast. Avoid generic fintech/SaaS styling. The preferred personal concept has a strong poster character; a more aggressive alternative was somewhat too forceful.\nThese references explain the desired family resemblance. They do **not** require replacing PM typography, mark or visual grammar.\nIf motion is touched, keep it subtle, polished and purposeful. Normal use must not depend on playful discovery.\n\n## Implementation proposal\n1. Start with a small palette refinement on representative **existing** PM surfaces, keeping composition/type/mark stable for a fair comparison.\n2. Update semantic token definitions coherently across CSS/TypeScript and affected generated assets/contract documentation.\n3. Keep tokens modifiable and reusable by agents and consumers; avoid per-app hard-coded copies.\n4. Show a before/after and document consumer migration/compatibility. Larger typography, logo or structural changes belong in separate proposals, not this palette task.\n\n## Acceptance criteria\n- [ ] Reviewed red/black/white-led light/dark previews preserve recognizable PM identity.\n- [ ] Representative existing app/homepage, README banner and OG card demonstrate the palette, including narrow layouts.\n- [ ] Existing text/focus contrast gates pass; status and error semantics remain clear without color alone.\n- [ ] Token exports and generated assets stay consistent; relevant package checks pass and intentional visual snapshot changes are reviewed.\n- [ ] Scope is restrained: no automatic mark/type/layout replacement, wholesale rollout, release activation or final identity claim.\n- [ ] Consumer migration/compatibility are explicit.\n\n## Naming\nUse **Unbrained** for the brand; GitHub remains `unbraind`.\n\nOnly the owner-requested design direction is included here. Private brainstorming documents and personal history are not needed as implementation inputs."

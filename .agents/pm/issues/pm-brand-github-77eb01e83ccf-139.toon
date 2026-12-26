@@ -1,0 +1,21 @@
+id: pm-brand-github-77eb01e83ccf-139
+title: Daily gated issue sync is failing
+description: "GH issue #139: https://github.com/unbraind/pm-brand/issues/139 · author @github-actions[bot] · created 2026-12-26T14:14:53Z · updated 2026-12-26T14:14:53Z"
+type: Issue
+status: open
+priority: 2
+tags[2]: "gh:unbraind/pm-brand#139","github_author:github-actions[bot]"
+created_at: "2026-12-26T14:14:53Z"
+updated_at: "2026-12-26T14:32:11.043Z"
+author: pm-github
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-26T14:14:53Z"
+github_link_only: false
+github_number: 139
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-26T14:14:53Z"
+github_url: "https://github.com/unbraind/pm-brand/issues/139"
+body: "<!-- pm-github-sync-status -->\n\nFailing step: Gate proposed commit\nRun URL: https://github.com/unbraind/pm-brand/actions/runs/51959535987/attempts/1\nRules: none"
