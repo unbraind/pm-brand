@@ -8,6 +8,7 @@
 
 ### Other
 
+- Sync GitHub issues and close delivered items every day ([pm-brand-issue-sync](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/tasks/pm-brand-issue-sync.toon))
 - Adopt the released reusable Daily Release caller ([pm-brand-release-caller-rollout](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/tasks/pm-brand-release-caller-rollout.toon)) (recorded late, declared release v2026.10.17)
 - Use the unbrained commit identity ([pm-brand-identity-unbrained](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/chores/pm-brand-identity-unbrained.toon)) (recorded late, declared release v2026.11.20)
 - Pin the Daily Release caller to PM Ops 2026.12.12 for Bun library verification ([pm-brand-90ir](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/tasks/pm-brand-90ir.toon)) (recorded late, declared release v2026.12.13)
