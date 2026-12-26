@@ -1,5 +1,6 @@
 /** Deterministic font geometry and safe SVG text handling. */
 import { fontData } from './font-data.js';
+import { glyphRun } from './glyph-run.js';
 /** Maximum code points per image field, keeping only complete graphemes. */
 export const MAX_TEXT_CODE_POINTS = 512;
 /** Unicode grapheme boundaries shared by input bounds and measured truncation. */
@@ -53,13 +54,7 @@ export function textWidth(text, role, size, measure = glyphAdvance) {
 export function textPaths(text, role, x, y, size) {
     escapeXml(text);
     const face = fontData[role];
-    let cursor = x;
-    return [...text].map(char => {
-        const glyph = glyphFor(role, char);
-        const path = `<path transform="translate(${cursor.toFixed(3)} ${y}) scale(${size / face.em} ${-size / face.em})" d="${glyph.d}"/>`;
-        cursor += glyph.advance * size / face.em;
-        return path;
-    }).join('');
+    return glyphRun([...text].map(char => glyphFor(role, char)), face.em, x, y, size);
 }
 /** Fit bounded text in linear time using cumulative advances at complete grapheme boundaries. */
 export function ellipsize(text, role, size, width, measure = glyphAdvance) {

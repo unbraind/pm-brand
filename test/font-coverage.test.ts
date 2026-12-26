@@ -1,5 +1,8 @@
 import { testTime } from './support/time.ts';
 import { testDepth } from './support/depth.ts';
+import { seededRandom, stepLists } from './support/random.ts';
+import type { ModelLists } from './support/random.ts';
+import { nativeState, scratchTracker } from './support/tracker.ts';
 /** Coverage, strict boundaries, wire properties and real non-git SDK state preservation. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -216,11 +219,7 @@ test('font CLI works without git and reports pass, glyph failure and typed input
 });
 
 test('seeded operation sequences replay old inputs, preserve native SDK state and round-trip all producers', async t => {
-  const root = mkdtempSync(join(tmpdir(), 'brand-font-model-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const pmRoot = join(root, '.agents/pm');
-  const client = new sdk.PmClient({ cwd: root, pmRoot, author: 'fixture-agent', noExtensions: true });
-  await client.init('fixture', { defaults: true, withPackages: false, mergeFence: false, agentGuidance: 'skip' });
+  const { pmRoot, client } = await scratchTracker(t, 'brand-font-model-', 'fixture');
   const unset = ['goal', 'objective', 'sprint', 'release', 'blocked_by', 'assignee', 'reviewer'];
   const parent = await client.create({ title: 'Fixture parent', type: 'Task', clearDeps: true, unset: ['parent', ...unset] });
   const child = await client.create({ title: '  Café 🚀 e\u0301  ', type: 'Task', parent: parent.item.id,
@@ -228,28 +227,18 @@ test('seeded operation sequences replay old inputs, preserve native SDK state an
     priority: 1, risk: 'low', confidence: 'high', estimatedMinutes: '30', acceptanceCriteria: 'Visible', definitionOfReady: 'Text supplied',
     dep: [`id=${parent.item.id},kind=related_to`], file: ['path=components/Label.tsx'], doc: ['path=docs/font-coverage.md'],
     comment: ['text=Native comment'], note: ['text=Native note'], learning: ['text=Native learning'], unset });
-  const located = await sdk.locateItem(pmRoot, child.item.id);
-  assert.ok(located);
-  const nativeModel = structuredClone((await sdk.readLocatedItem(located)).document);
-  const wholeModel = (await client.listAllComplete({ includeBody: true })).items;
+  const { located, nativeModel, wholeModel } = await nativeState(client, pmRoot, child.item.id);
   const corpus = ['ASCII', ' Café ', 'e\u0301', '👩🏽‍💻', '日本語', 'λ', '\r\n', '\ud800', '', child.item.title,
     ...Array.from({ length: 500 }, (_, index) => String.fromCodePoint((Math.imul(index, 104729) >>> 0) % 0x110000))];
-  let seed = 0x54a11, replays = 0;
-  /** Seeded operation selection; no handwritten input normalization. */
-  const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed >>> 8; };
+  let replays = 0;
+  const random = seededRandom(0x54a11);
   for (let sequence = 0; sequence < testDepth(500); sequence += 1) {
-    let state: FontCoverageLabel[] = [], model: FontCoverageLabel[] = [];
+    const lists: ModelLists<FontCoverageLabel> = { state: [], model: [] };
     const snapshots: { wire: string; model: FontCoverageLabel[] }[] = [];
     for (let operation = 0; operation < 12; operation += 1) {
-      const action = random() % 4;
-      if (action === 0 || state.length === 0) {
-        const value = label(corpus[random() % corpus.length], (['mark', 'display', 'caption', 'body'] as const)[random() % 4]);
-        state.push(value); model.push(structuredClone(value));
-      } else if (action === 1) { state.shift(); model.shift(); }
-      else if (action === 2 && snapshots.length > 0) {
-        const old = snapshots[random() % snapshots.length];
-        state = (JSON.parse(old.wire) as FontCoverageRequest).labels.slice(); model = structuredClone(old.model); replays += 1;
-      } else { state.reverse(); model.reverse(); }
+      if (stepLists(random, lists, snapshots, () => label(corpus[random() % corpus.length], (['mark', 'display', 'caption', 'body'] as const)[random() % 4]),
+        wire => (JSON.parse(wire) as FontCoverageRequest).labels.slice())) replays += 1;
+      const { state, model } = lists;
       const request = { version: 1, labels: state, include_all: true };
       snapshots.push({ wire: JSON.stringify(request), model: structuredClone(model) });
       const parsed = parseFontCoverageRequest(JSON.parse(` \r\n${JSON.stringify(request, null, 2).replaceAll('\n', '\r\n')}\r\n `));
@@ -271,7 +260,7 @@ test('seeded operation sequences replay old inputs, preserve native SDK state an
       assert.deepEqual(JSON.parse(JSON.stringify(result)), result);
       assert.deepEqual(decode(encode(result)), result);
     }
-    const report = await renderFontCoverageReport({ version: 1, labels: state, format: sequence % 2 ? 'json' : 'toon', budget: 512 }, sdk);
+    const report = await renderFontCoverageReport({ version: 1, labels: lists.state, format: sequence % 2 ? 'json' : 'toon', budget: 512 }, sdk);
     assert.deepEqual(report.format === 'json' ? JSON.parse(report.text) : decode(report.text), report.result);
     assert.deepEqual((await sdk.readLocatedItem(located)).document, nativeModel, `SDK read-back sequence ${sequence}`);
   }

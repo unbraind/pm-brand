@@ -1,5 +1,8 @@
 import { testTime } from './support/time.ts';
 import { testDepth } from './support/depth.ts';
+import { seededRandom, stepLists } from './support/random.ts';
+import type { ModelLists } from './support/random.ts';
+import { scratchTracker } from './support/tracker.ts';
 /** Consumer fault fixtures, strict boundary fuzzing and real SDK output accounting. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -175,6 +178,10 @@ test('JSON and TOON budgets include exact wire bytes and retain complete failure
   const noCapability = await renderAccessibilityReport({ version: 1, pairs: [pair()] }, authoringSdk as unknown as AccessibilityOutputSdk);
   assert.equal(noCapability.result.ok, false);
   if (!noCapability.result.ok) assert.equal(noCapability.result.code, 'sdk_unavailable');
+  // A host that throws while it is inspected is refused like a missing one, without passing its message on.
+  const failing = { get attachOutputTokenAccounting(): never { throw new Error('private host detail'); } } as unknown as AccessibilityOutputSdk;
+  const thrown = await renderAccessibilityReport({ version: 1, pairs: [] }, failing);
+  assert.ok(!thrown.result.ok); assert.equal(thrown.result.code, 'sdk_unavailable'); assert.doesNotMatch(thrown.text, /private host detail/u);
   assert.equal((await renderAccessibilityReport({ version: 1, pairs: [] })).format, 'toon');
 });
 
@@ -210,11 +217,7 @@ test('CLI works without git, refuses unusable flags and bounds regular file read
 });
 
 test('seeded operation sequences preserve replay, whitespace and every produced report round trip', async t => {
-  const root = mkdtempSync(join(tmpdir(), 'brand-model-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const pmRoot = join(root, '.agents/pm');
-  const client = new sdk.PmClient({ cwd: root, pmRoot, author: 'fixture-agent', noExtensions: true });
-  await client.init('fixture', { defaults: true, withPackages: false, mergeFence: false, agentGuidance: 'skip' });
+  const { root, pmRoot, client } = await scratchTracker(t, 'brand-model-', 'fixture');
   const parent = await client.create({ title: 'Reference parent', type: 'Task', clearDeps: true,
     unset: ['goal', 'objective', 'sprint', 'release', 'blocked_by', 'assignee', 'reviewer', 'parent'] });
   const child = await client.create({ title: '  Rendered child λ  ', type: 'Task', parent: parent.item.id,
@@ -230,29 +233,19 @@ test('seeded operation sequences preserve replay, whitespace and every produced 
   // The SDK's own read-back is the reference state, including its native normalization.
   const trackerModel = structuredClone((await sdk.readLocatedItem(located)).document);
   const wholeModel = (await client.listAllComplete({ includeBody: true })).items;
-  let seed = 0x54a11;
-  /** Reproducible unsigned random source; failures identify their sequence and operation. */
-  const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed >>> 8; };
+  const random = seededRandom(0x54a11);
   const colors = ['#000000', '#FFFFFF', '#777777', 'rgba(0, 0, 0, .5)', 'transparent'];
   let replays = 0;
   try { for (let sequence = 0; sequence < testDepth(500); sequence += 1) {
-    let state: RenderedAccessibilityPair[] = [];
-    const snapshots: { wire: string; model: RenderedAccessibilityPair[] }[] = [];
     // A simple reference model stores ordered rendered comparisons, never normalized expected values.
-    let model: RenderedAccessibilityPair[] = [];
+    const lists: ModelLists<RenderedAccessibilityPair> = { state: [], model: [] };
+    const snapshots: { wire: string; model: RenderedAccessibilityPair[] }[] = [];
     for (let operation = 0; operation < 12; operation += 1) {
-      const action = random() % 4;
-      if (action === 0 || state.length === 0) {
-        const value = pair({ locator: `#s${sequence}-o${operation}, λ`, theme: random() % 2 ? 'dark' : 'light',
-          rule: (['text', 'focus', 'decorative'] as const)[random() % 3], foreground: { token: 'carbon', color: colors[random() % colors.length] } });
-        state.push(value); model.push(structuredClone(value));
-      } else if (action === 1) { state.shift(); model.shift(); }
-      else if (action === 2 && snapshots.length > 0) {
-        const older = snapshots[random() % snapshots.length];
-        state = (JSON.parse(older.wire) as AccessibilityRequest).pairs.slice();
-        model = structuredClone(older.model);
-        replays += 1;
-      } else { state.reverse(); model.reverse(); }
+      const replayed = stepLists(random, lists, snapshots, () => pair({ locator: `#s${sequence}-o${operation}, λ`, theme: random() % 2 ? 'dark' : 'light',
+        rule: (['text', 'focus', 'decorative'] as const)[random() % 3], foreground: { token: 'carbon', color: colors[random() % colors.length] } }),
+      wire => (JSON.parse(wire) as AccessibilityRequest).pairs.slice());
+      if (replayed) replays += 1;
+      const { state, model } = lists;
       const request = { version: 1, pairs: state };
       snapshots.push({ wire: JSON.stringify(request), model: structuredClone(model) });
       const variant = JSON.stringify(request, null, 2).replaceAll('\n', '\r\n');
@@ -264,7 +257,7 @@ test('seeded operation sequences preserve replay, whitespace and every produced 
       assert.deepEqual(JSON.parse(JSON.stringify(observed)), observed);
       assert.deepEqual(decode(encode(observed)), observed);
     }
-    const report = await renderAccessibilityReport({ version: 1, pairs: state, budget: 512, format: sequence % 2 ? 'json' : 'toon' }, sdk);
+    const report = await renderAccessibilityReport({ version: 1, pairs: lists.state, budget: 512, format: sequence % 2 ? 'json' : 'toon' }, sdk);
     assert.deepEqual(report.format === 'json' ? JSON.parse(report.text) : decode(report.text), report.result);
     assert.ok(sdk.attachOutputTokenAccounting(report.result, () => report.text).token_accounting.total_estimated_tokens <= 512);
     assert.deepEqual((await sdk.readLocatedItem(located)).document, trackerModel, `SDK read-back after sequence ${sequence}`);

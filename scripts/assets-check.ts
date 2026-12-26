@@ -11,7 +11,7 @@ try {
   mkdirSync(join(scratch, 'src'));
   mkdirSync(join(scratch, 'scripts'));
   copyFileSync('scripts/marks.ts', join(scratch, 'scripts/marks.ts'));
-  copyFileSync('src/font-data.ts', join(scratch, 'src/font-data.ts'));
+  for (const file of ['src/font-data.ts', 'src/glyph-run.ts']) copyFileSync(file, join(scratch, file));
   writeFileSync(join(scratch, 'package.json'), '{"type":"module"}');
   symlinkSync(resolve('node_modules'), join(scratch, 'node_modules'), 'dir');
   execFileSync(process.execPath, ['scripts/marks.ts'], { cwd: scratch });
