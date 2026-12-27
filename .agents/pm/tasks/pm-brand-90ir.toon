@@ -7,7 +7,7 @@ status: closed
 priority: 2
 tags[5]: bun,ci,"gh:unbraind/pm-brand#81",pm-ops,release
 created_at: "2026-12-12T11:53:38.728Z"
-updated_at: "2026-12-26T14:32:11.132Z"
+updated_at: "2026-12-27T09:19:28.730Z"
 closed_at: "2026-12-12T12:04:28Z"
 completed_at: "2026-12-12T12:04:28.000Z"
 author: orchestrator
@@ -26,7 +26,7 @@ github_closed_at: "2026-12-12T12:04:28Z"
 github_created_at: "2026-12-01T05:05:23Z"
 github_link_only: false
 github_number: 81
-github_release: ""
+github_release: v2026.12.27
 github_state: closed
 github_state_reason: completed
 github_updated_at: "2026-12-12T12:04:28Z"
