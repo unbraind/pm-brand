@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.28 - 2026-12-28
+
+### Closed
+
+- Closed: Daily gated issue sync is failing ([pm-brand-github-77eb01e83ccf-139](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/issues/pm-brand-github-77eb01e83ccf-139.toon))
+
 ## 2026.12.27 - 2026-12-27
 
 ### Changed
