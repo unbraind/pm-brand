@@ -1,6 +1,8 @@
 name: Trusted identity
 on:
-  pull_request_target:
+  # GitHub refuses pull_request_target on public repositories by default since December 2026, so this check never ran.
+  # The gate itself still comes from the base of the pull request, see below.
+  pull_request:
     types: [opened, synchronize, reopened]
 permissions:
   contents: read

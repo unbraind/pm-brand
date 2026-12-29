@@ -1,0 +1,26 @@
+id: pm-brand-identity-on-pull-request
+title: The identity check of pull requests never runs
+description: "GitHub refuses pull_request_target on public repositories by default since December 2026. The workflow Trusted identity uses it, so every run ends in a startup failure (GitHub issue 119)."
+type: Issue
+status: closed
+priority: 2
+tags: []
+created_at: "2026-12-29T19:42:31.093Z"
+updated_at: "2026-12-29T19:42:41.663Z"
+closed_at: "2026-12-29T19:42:39.864Z"
+completed_at: "2026-12-29T19:42:39.864Z"
+author: claude-orchestrator
+estimated_minutes: 25
+acceptance_criteria: "The check runs for every pull request, with the gate from its base"
+repro_steps: gh run list -R unbraind/pm-brand --workflow identity.yml
+resolution: "The workflow uses pull_request, as the owner decided on 2026-12-29. The gate still comes from the base commit."
+expected_result: The run starts
+actual_result: The 19 identity tests pass
+files[3]{path,scope}:
+  .github/workflows/identity.yml,project
+  README.md,project
+  test/identity.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  npm run build && node --test test/identity.test.ts,project,claude-orchestrator,"2026-12-29T19:42:38.446Z",local_mutation,ci/no-pull-request-target
+close_reason: "The identity check of pull requests never runs: repaired"
+body: ""

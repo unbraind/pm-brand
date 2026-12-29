@@ -333,7 +333,8 @@ test('trusted workflow rejects candidate identity bypasses without executing can
     writeFileSync(join(scratch, 'package.json'), JSON.stringify({ scripts: { 'identity:check': 'exit 0', 'release:check': 'exit 0' } }));
     git('add', 'scripts/identity.ts', 'package.json'); commit();
     const workflow = readFileSync('.github/workflows/identity.yml', 'utf8');
-    assert.match(workflow, /pull_request_target:/u);
+    assert.match(workflow, /^ {2}pull_request:$/mu);
+    assert.doesNotMatch(workflow, /^ {2}pull_request_target:/mu);
     assert.match(workflow, /contents: read/u);
     assert.match(workflow, /persist-credentials: false/u);
     assert.doesNotMatch(workflow, /npm |bun |secrets\.|cache:/u);
