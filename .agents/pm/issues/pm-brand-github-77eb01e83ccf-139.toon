@@ -6,17 +6,18 @@ status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-brand#139","github_author:github-actions[bot]"
 created_at: "2026-12-26T14:14:53Z"
-updated_at: "2026-12-28T09:55:54.437Z"
+updated_at: "2026-12-29T09:43:43.228Z"
 closed_at: "2026-12-27T09:20:10Z"
 completed_at: "2026-12-27T09:20:10Z"
 author: pm-github
+release: v2026.12.28
 close_reason: "Closed on GitHub as completed on 2026-12-27T09:20:10Z"
 github_close_reason: "Closed on GitHub as completed on 2026-12-27T09:20:10Z"
 github_closed_at: "2026-12-27T09:20:10Z"
 github_created_at: "2026-12-26T14:14:53Z"
 github_link_only: false
 github_number: 139
-github_release: ""
+github_release: v2026.12.28
 github_state: closed
 github_state_reason: completed
 github_updated_at: "2026-12-27T09:20:10Z"
