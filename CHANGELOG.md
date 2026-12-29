@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The identity check of pull requests never runs ([pm-brand-identity-on-pull-request](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/issues/pm-brand-identity-on-pull-request.toon))
+
 ## 2026.12.29 - 2026-12-29
 
 ### Dependencies
