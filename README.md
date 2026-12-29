@@ -422,15 +422,13 @@ these development commands.
 Run `node scripts/identity-revert-proof.ts` for eight independent behavioral reverts
 of the reviewed identity safeguards; each must fail its unchanged real-Git regression.
 
-The proposed `Trusted identity` workflow uses `pull_request_target` so its
-workflow definition comes from the default branch. It extracts the gate from
-the exact PR base before inspecting the proposed tree as data; it never installs
-or runs proposed package code. It uses read-only permissions, no persisted
-credentials, no caches and no secrets. Independent main adoption is required
-before this workflow can protect PRs. The repository administrator must then
-require `trusted-identity` from this trusted workflow (prefer a required-workflow
-ruleset where available), retaining strict up-to-date checks and the existing
-required checks. A PR-local green result does not establish that protection.
+The `Trusted identity` workflow runs on `pull_request`, because GitHub refuses
+`pull_request_target` on public repositories by default since December 2026. It
+extracts the gate from the exact base of the pull request before it inspects the
+proposed tree as data, and it never installs or runs proposed code. It has
+read-only permissions, no persisted credentials, no caches and no secrets. The
+workflow file itself comes from the pull request, so a change to it needs a look
+by a person: a green result of a pull request that edits this file proves nothing.
 
 Every workflow job granted write permissions, including CodeQL, Dependabot and
 reusable workflow calls, requires the exact repository `unbraind/pm-brand`.
