@@ -139,7 +139,26 @@
   },
   "coverageGate": {
     "sources": [
-      "src"
+      "src",
+      "scripts/assets-check.ts",
+      "scripts/audit.ts",
+      "scripts/banners.ts",
+      "scripts/browser-acceptance.ts",
+      "scripts/dist-check.ts",
+      "scripts/docstrings.ts",
+      "scripts/duplication-gate.ts",
+      "scripts/environment.ts",
+      "scripts/font-budget.ts",
+      "scripts/identity.ts",
+      "scripts/lint.ts",
+      "scripts/main-api-baseline.ts",
+      "scripts/marks.ts",
+      "scripts/pack.ts",
+      "scripts/prepare.ts",
+      "scripts/preview-copy.ts",
+      "scripts/previews.ts",
+      "scripts/public-api-compatibility.ts",
+      "scripts/semantic-review-fixtures.ts"
     ],
     "tests": [
       "test/*.test.ts"
@@ -150,7 +169,33 @@
       "functions": 100,
       "lines": 100
     },
-    "ignore": []
+    "ignore": [],
+    "manualScripts": {
+      "scripts/accessibility-real-data.ts": "Exports reviewed accessibility evidence on demand.",
+      "scripts/accessibility-revert-proof.ts": "Runs the standalone accessibility mutation proof.",
+      "scripts/banner-revert-proof.ts": "Reproduces stale banner rejection for review.",
+      "scripts/contrast-report.ts": "Generates the contrast review report.",
+      "scripts/fallback-metrics.ts": "Provides the pinned fallback data for the operator font rebuild.",
+      "scripts/font-coverage-real-data.ts": "Exports real-data font coverage evidence for review.",
+      "scripts/font-coverage-revert-proof.ts": "Reproduces the font coverage regression on demand.",
+      "scripts/font-paths.ts": "Rebuilds checked-in outlines with the pinned fontTools toolchain.",
+      "scripts/fonts.ts": "Rebuilds the checked-in fonts with pinned upstream fonts, fontTools, and Brotli.",
+      "scripts/identity-revert-proof.ts": "Reproduces the identity policy regressions on demand.",
+      "scripts/local-ci-tests.ts": "Starts the coverage gate from an operator-run isolated workspace.",
+      "scripts/preview-copy-revert-proof.ts": "Reproduces the preview copy regression on demand.",
+      "scripts/proof-copy.ts": "Stages temporary copies for standalone behavioral proofs.",
+      "scripts/real-tracker.ts": "Prepares temporary trackers for operator-run real-data reviews.",
+      "scripts/revert-proof.ts": "Runs an operator-selected source mutation proof.",
+      "scripts/review-revert-proof.ts": "Runs the aggregate operator review proofs.",
+      "scripts/semantic-assets-real-data.ts": "Exports reviewed semantic asset evidence.",
+      "scripts/semantic-assets-revert-proof.ts": "Runs the standalone semantic asset mutation proof.",
+      "scripts/text-revert-proof.ts": "Reproduces the standalone text regressions."
+    },
+    "acceptanceScripts": {
+      "scripts/acceptance.ts": "Runs the existing packed npm, Bun and browser acceptance stage.",
+      "scripts/accessibility-acceptance.ts": "Runs installed accessibility cases in the existing packed acceptance stage.",
+      "scripts/git-acceptance.ts": "Tests published Git installations in the operator Git acceptance command."
+    }
   },
   "peerDependencies": {
     "@unbrained/pm-cli": ">=2026.10.23"

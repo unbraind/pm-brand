@@ -6,6 +6,10 @@
 
 - The identity check of pull requests never runs ([pm-brand-identity-on-pull-request](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/issues/pm-brand-identity-on-pull-request.toon))
 
+### Dependencies
+
+- Bump the pm-toolchain group with 3 updates ([#152](https://github.com/unbraind/pm-brand/pull/152))
+
 ## 2026.12.29 - 2026-12-29
 
 ### Dependencies

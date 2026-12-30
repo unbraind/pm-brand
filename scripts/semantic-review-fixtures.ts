@@ -145,14 +145,14 @@ export function namespaceReviewCases(): SemanticReviewCase[] {
 }
 
 /** Keep packed acceptance bounded while carrying both classes through every install mode. */
-export function packedSemanticReviewCases(): SemanticReviewCase[] {
+export function packedSemanticReviewCases(cases: readonly SemanticReviewCase[] = semanticReviewCases()): SemanticReviewCase[] {
   const names = new Set(['reparent-0', 'reparent-11', 'order-and-insert', 'arc-A-3-0.0', 'missing-transform-separator', 'valid-arc-aliases',
     'metadata-title-svg-swap', 'metadata-desc-outline-insert', 'metadata-cross-kind-control',
     'document-reference-&#32;-prefix-false-after', 'document-reference-&#x20;-suffix-true-before', 'document-control-inner-reference', 'document-control-declaration',
     'xml-attribute-delimiter-label', 'xml-split-cdata-title', 'xml-namespace-rebound', 'xml-document-pi',
     'namespace-loss-0-direct-after', 'namespace-loss-0-prefix-missing-default-before', 'namespace-loss-outline-path', 'namespace-control-qualified-container', 'namespace-control-legacy-root-empty', 'renderer-namespace-empty-prefix-after', 'renderer-namespace-double-colon-before', 'renderer-prefix-unbound-after', 'renderer-quote-unquoted-before', 'renderer-nesting-close-after', 'renderer-control-qualified-after']);
-  const rows = semanticReviewCases().filter(row => names.has(row.name));
-  if (rows.length !== names.size) throw new Error('Missing or duplicate packed review case');
+  const rows = cases.filter(row => names.has(row.name));
+  if (rows.length !== names.size || new Set(rows.map(row => row.name)).size !== names.size) throw new Error('Missing or duplicate packed review case');
   return rows;
 }
 

@@ -12,7 +12,7 @@ import { renderFontCoverageReport as aliasReport } from 'pm-brand/font-coverage-
 import * as sdk from '@unbrained/pm-cli/sdk';
 import { assertBrowserEntryPoints, mainBaseline } from '../scripts/browser-acceptance.ts';
 import { mainApiBaseline, recordedApiBaseline } from '../scripts/main-api-baseline.ts';
-import { assertBrowserCompatibility, assertPublicApiCompatibility, browserInventory, inventoryPublicApi, runtimeTarget } from '../scripts/public-api-compatibility.ts';
+import { assertBrowserCompatibility, assertPublicApiCompatibility, browserInventory, declarationInventory, inventoryPublicApi, runtimeTarget } from '../scripts/public-api-compatibility.ts';
 
 let liveMain: ReturnType<typeof mainApiBaseline> | undefined;
 /** Current main, regenerated once per test file. */
@@ -51,6 +51,39 @@ test('runtime targets follow Node condition order, nesting, fallbacks and termin
 
 test('an unloadable recorded baseline names the commit and the fixture refresh', async () => {
   await assert.rejects(recordedApiBaseline('0'.repeat(40)), /Recorded API baseline 0{40} cannot be regenerated .*node scripts\/main-api-baseline\.ts/s);
+});
+
+test('the baseline launcher recreates the recorded fixture from a disposable Git ref', async () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'pm-brand-api-launcher-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd });
+    execFileSync('git', ['fetch', '-q', resolve('.'), `${mainBaseline.source_ref}:refs/remotes/origin/main`], { cwd });
+    mkdirSync(join(cwd, 'test/fixtures'), { recursive: true });
+    symlinkSync(resolve('node_modules'), join(cwd, 'node_modules'), 'junction');
+    const output = execFileSync(process.execPath, [resolve('scripts/main-api-baseline.ts')], {
+      cwd, encoding: 'utf8', timeout: 35_000,
+      env: { ...process.env, PM_TELEMETRY_DISABLED: '1', PM_SENTRY_DISABLED: '1' },
+    });
+    assert.match(output, /Generated main API baseline/u);
+    const recorded = JSON.parse(readFileSync(join(cwd, 'test/fixtures/public-api-main.json'), 'utf8'));
+    assert.deepEqual(recorded, { ...mainBaseline, browser: await browserInventory(process.cwd(), mainBaseline) });
+  } finally { rmSync(cwd, { recursive: true, force: true }); }
+});
+
+test('the measured declaration inventory keeps anonymous default signatures', () => {
+  const { coverageGate } = JSON.parse(readFileSync('package.json', 'utf8')) as { coverageGate: { sources: string[] } };
+  assert.ok(coverageGate.sources.includes('scripts/public-api-compatibility.ts'));
+  const cwd = mkdtempSync(join(tmpdir(), 'pm-brand-anonymous-api-'));
+  try {
+    mkdirSync(join(cwd, 'dist'));
+    writeFileSync(join(cwd, 'package.json'), '{"type":"module","exports":{".":{"types":"./dist/index.d.ts","default":"./dist/index.js"}}}');
+    writeFileSync(join(cwd, 'dist/index.d.ts'), 'export default function (): number;\n');
+    const before = declarationInventory(cwd);
+    assert.match(before.declarations['dist/index.d.ts/statement-0'], /^[a-f0-9]{64}$/u);
+    assert.match(before.names['.'].default, /^[a-f0-9]{64}$/u);
+    writeFileSync(join(cwd, 'dist/index.d.ts'), 'export default function (): string;\n');
+    assert.notEqual(declarationInventory(cwd).names['.'].default, before.names['.'].default);
+  } finally { rmSync(cwd, { recursive: true, force: true }); }
 });
 
 test('root browser graph gains no Node edge or dependency relative to main', async () => {
