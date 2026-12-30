@@ -9,9 +9,9 @@ const revision = '47d54ca1ebb14fd864695f1d39dc734f39017c33';
 const unicodes = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215,U+FEFF,U+FFFD';
 /** Normal faces; italic is intentionally outside this kit. */
 const families = [
-  { family: 'Archivo', slug: 'archivo', source: 'Archivo[wdth,wght].ttf', axes: ['wdth=75:100:125', 'wght=400:600:900'], weight: '400 900', stretch: '75% 125%', fallback: 'Arial', metric: 'LiberationSans-Regular.ttf' },
-  { family: 'Public Sans', slug: 'publicsans', source: 'PublicSans[wght].ttf', axes: ['wght=400:400:700'], weight: '400 700', stretch: 'normal', fallback: 'Arial', metric: 'LiberationSans-Regular.ttf' },
-  { family: 'Martian Mono', slug: 'martianmono', source: 'MartianMono[wdth,wght].ttf', axes: ['wdth=75:112.5:112.5', 'wght=400:400:700'], weight: '400 700', stretch: '75% 112.5%', fallback: 'Courier New', metric: 'LiberationMono-Regular.ttf' },
+  { family: 'Archivo', slug: 'archivo', source: 'Archivo[wdth,wght].ttf', axes: ['wdth=75:100:125', 'wght=400:600:900'], weight: '400 900', stretch: '75% 125%', fallback: 'Arial', metric: 'LiberationSans-Regular.ttf', epoch: '1792190214' },
+  { family: 'Public Sans', slug: 'publicsans', source: 'PublicSans[wght].ttf', axes: ['wght=400:400:700'], weight: '400 700', stretch: 'normal', fallback: 'Arial', metric: 'LiberationSans-Regular.ttf', epoch: '1792189649' },
+  { family: 'Martian Mono', slug: 'martianmono', source: 'MartianMono[wdth,wght].ttf', axes: ['wdth=75:112.5:112.5', 'wght=400:400:700'], weight: '400 700', stretch: '75% 112.5%', fallback: 'Courier New', metric: 'LiberationMono-Regular.ttf', epoch: '1792190457' },
 ];
 mkdirSync('.cache/fonts', { recursive: true });
 mkdirSync('fonts', { recursive: true });
@@ -27,8 +27,10 @@ for (const item of families) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Font download failed: ${response.status}`);
   writeFileSync(original, Buffer.from(await response.arrayBuffer()));
-  execFileSync('python3', ['-m', 'fontTools.varLib.instancer', original, ...item.axes, '--output', clamped], { stdio: 'inherit' });
-  execFileSync('python3', ['-m', 'fontTools.subset', clamped, `--unicodes=${unicodes}`, '--flavor=woff2', '--layout-features=*', '--no-layout-closure', `--output-file=fonts/${item.slug}-latin.woff2`], { stdio: 'inherit' });
+  // Preserve the timestamp recorded in the checked-in face on every rebuild.
+  const env = { ...process.env, SOURCE_DATE_EPOCH: item.epoch };
+  execFileSync('python3', ['-m', 'fontTools.varLib.instancer', original, ...item.axes, '--output', clamped], { env, stdio: 'inherit' });
+  execFileSync('python3', ['-m', 'fontTools.subset', clamped, `--unicodes=${unicodes}`, '--flavor=woff2', '--layout-features=*', '--no-layout-closure', `--output-file=fonts/${item.slug}-latin.woff2`], { env, stdio: 'inherit' });
   }
   const licence = await fetch(`${base}/OFL.txt`);
   if (!licence.ok) throw new Error('Licence download failed');

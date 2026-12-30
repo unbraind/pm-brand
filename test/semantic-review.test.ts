@@ -7,7 +7,8 @@ import { assertWire } from './support/wire.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseStaticSvg } from '../dist/static-svg.js';
 import { parseXml } from '@rgrove/parse-xml';
@@ -17,6 +18,18 @@ import * as sdk from '@unbrained/pm-cli/sdk';
 import { compareSemanticAssets, renderSemanticAssetReport } from 'pm-brand/svg-compare';
 import type { SemanticAssetDiagnosis, SemanticAssetResult } from '../dist/semantic-assets.js';
 import { semanticReviewCases, packedSemanticReviewCases, renderedColorReviewRequest } from '../scripts/semantic-review-fixtures.ts';
+import type { SemanticReviewCase } from '../scripts/semantic-review-fixtures.ts';
+
+test('packed acceptance refuses a missing case even when a duplicate preserves the count', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'pm-brand-packed-cases-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const file = join(directory, 'cases.json');
+  const [first, , ...others] = packedSemanticReviewCases();
+  writeFileSync(file, JSON.stringify([first, first, ...others]));
+  const cases = JSON.parse(readFileSync(file, 'utf8')) as SemanticReviewCase[];
+  assert.throws(() => packedSemanticReviewCases(cases), /Missing or duplicate packed review case/u);
+  assert.throws(() => packedSemanticReviewCases(cases.slice(2)), /Missing or duplicate packed review case/u);
+});
 
 /** Assert the independent oracle without depending on internal normalization. */
 function check(result: SemanticAssetResult, expected: string): void {
