@@ -6,17 +6,18 @@ status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-brand#119","github_author:unbraind"
 created_at: "2026-12-18T21:11:19Z"
-updated_at: "2026-12-30T09:28:38.799Z"
+updated_at: "2026-12-31T09:33:13.000Z"
 closed_at: "2026-12-29T19:50:08Z"
 completed_at: "2026-12-29T19:50:08Z"
 author: pm-github
+release: v2026.12.31
 close_reason: "Closed on GitHub as completed on 2026-12-29T19:50:08Z; closing PR https://github.com/unbraind/pm-brand/pull/151 (\"Run the identity check on pull_request\")"
 github_close_reason: "Closed on GitHub as completed on 2026-12-29T19:50:08Z; closing PR https://github.com/unbraind/pm-brand/pull/151 (\"Run the identity check on pull_request\")"
 github_closed_at: "2026-12-29T19:50:08Z"
 github_created_at: "2026-12-18T21:11:19Z"
 github_link_only: false
 github_number: 119
-github_release: ""
+github_release: v2026.12.31
 github_state: closed
 github_state_reason: completed
 github_updated_at: "2026-12-29T19:50:08Z"
