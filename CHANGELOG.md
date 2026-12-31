@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.31 - 2026-12-31
+
+### Closed
+
+- Closed: Trusted identity check never runs: GitHub restricts pull_request_target by default, so every run fails at startup ([pm-brand-github-77eb01e83ccf-119](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/issues/pm-brand-github-77eb01e83ccf-119.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 3 updates ([#156](https://github.com/unbraind/pm-brand/pull/156))
+
 ## 2026.12.30 - 2026-12-30
 
 ### Fixed
