@@ -214,7 +214,7 @@
   },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",
-    "@rgrove/parse-xml": "5.2.0",
+    "@rgrove/parse-xml": "5.2.1",
     "@toon-format/toon": "4.4.0"
   },
   "bin": {
