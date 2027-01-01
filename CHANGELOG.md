@@ -1,5 +1,13 @@
 # Changelog
 
+## 2027.1.1 - 2027-01-01
+
+### Dependencies
+
+- Bump jscpd ([#161](https://github.com/unbraind/pm-brand/pull/161))
+- Bump the pm-toolchain group with 3 updates ([#160](https://github.com/unbraind/pm-brand/pull/160))
+- Bump minimatch from 11.0.12 to 11.0.31 ([#158](https://github.com/unbraind/pm-brand/pull/158))
+
 ## 2026.12.31 - 2026-12-31
 
 ### Closed
