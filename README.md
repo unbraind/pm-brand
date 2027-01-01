@@ -120,8 +120,10 @@ Diagnose resolved consumer component roles with `diagnoseAccessibility` from
 `pm-brand/accessibility`, or run:
 
 ```sh
-pm-brand diagnose examples/accessibility.json --format toon --budget 1600
+npx pm-brand diagnose node_modules/pm-brand/examples/accessibility.json --format toon --budget 1600
 ```
+
+The example files of `diagnose`, `font-coverage` and `semantic-diff` contain findings on purpose, so these commands end with exit code 1.
 
 Every failure retains its component locator, theme, token references, resolved
 foreground/background colours and measured ratio. Text, focus and decoration
@@ -138,7 +140,7 @@ unsupported code point and the strings needing explicit replacement. A batch
 accepts 100 labels and returns only failures by default.
 
 ```sh
-pm-brand font-coverage examples/font-coverage.json --format toon --budget 1600
+npx pm-brand font-coverage node_modules/pm-brand/examples/font-coverage.json --format toon --budget 1600
 ```
 
 Use `preflightFontCoverage` and `renderFontCoverageReport` from `pm-brand` or
@@ -237,7 +239,7 @@ build tools and server environments.
 
 Banner titles use bare `pm-<name>` branding: npm scopes are stripped for display,
 while the catalog retains scoped names for package identity and install commands.
-The [description audit](docs/package-description-audit.md) records package-owned follow-ups.
+The [description audit](https://github.com/unbraind/pm-brand/blob/main/docs/package-description-audit.md) records package-owned follow-ups.
 
 The [reviewed catalog](banners/packages.json) captures the exact npm name and real
 one-line `package.json` description for all 26 public fleet packages except
@@ -330,7 +332,7 @@ const result = compareSemanticAssets({ version: 1, before: beforeSvg, after: aft
 ```
 
 Compare generated SVGs with that API or
-`pm-brand semantic-diff examples/semantic-assets.json --format toon`. Findings
+`npx pm-brand semantic-diff node_modules/pm-brand/examples/semantic-assets.json --format toon`. Findings
 locate changed visible text, token roles, geometry and accessible labels while
 ignoring attribute order and XML spelling noise. The example produces two changes:
 one status color and one truncated label. JSON and TOON use the pm SDK's output

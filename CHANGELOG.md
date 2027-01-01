@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The README commands name example files by a path that only a checkout has ([pm-brand-example-paths](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/issues/pm-brand-example-paths.toon))
+
 ## 2027.1.1 - 2027-01-01
 
 ### Dependencies

@@ -1,6 +1,6 @@
 # Semantic asset change reports
 
-`pm-brand semantic-diff examples/semantic-assets.json --format toon` compares two
+`npx pm-brand semantic-diff node_modules/pm-brand/examples/semantic-assets.json --format toon` compares two
 generated SVG strings and returns exactly two findings: a status paint change at
 `#status` and a truncated visible label at `#label`. Exit codes are **0** for no
 changes, **1** for a completed comparison with changes, and **2** for a refusal.
