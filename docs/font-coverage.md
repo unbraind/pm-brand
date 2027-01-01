@@ -18,8 +18,8 @@ console.log(report.text);
 ```
 
 ```sh
-pm-brand font-coverage examples/font-coverage.json
-pm-brand font-coverage examples/font-coverage.json --format json --budget 1600
+npx pm-brand font-coverage node_modules/pm-brand/examples/font-coverage.json
+npx pm-brand font-coverage node_modules/pm-brand/examples/font-coverage.json --format json --budget 1600
 ```
 
 The example evaluates 4 labels and 19 code points: 14 supported, 5 unsupported,

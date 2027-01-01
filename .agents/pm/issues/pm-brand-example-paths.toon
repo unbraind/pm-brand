@@ -1,0 +1,27 @@
+id: pm-brand-example-paths
+title: The README commands name example files by a path that only a checkout has
+description: "pm-brand diagnose, font-coverage and semantic-diff are shown with examples/*.json. In a project that installed the package these files are in node_modules/pm-brand/examples, so each command ends with exit code 2 and input_unreadable. The same commands stand in three guides."
+type: Issue
+status: closed
+priority: 2
+tags[1]: first-use
+created_at: "2027-01-01T11:15:39.222Z"
+updated_at: "2027-01-01T11:25:12.358Z"
+closed_at: "2027-01-01T11:25:10.884Z"
+completed_at: "2027-01-01T11:25:10.884Z"
+author: claude-orchestrator
+estimated_minutes: 45
+acceptance_criteria: "The commands of the README and its guides work in a project that installed the package, and the README says that the examples end with exit code 1 on purpose."
+resolution: "The commands use npx and the path inside the installed package, and the README says that the examples end with exit code 1."
+expected_result: The commands show the findings of the examples.
+actual_result: "input_unreadable, exit code 2"
+files[5]{path,scope}:
+  docs/accessibility.md,project
+  docs/font-coverage.md,project
+  docs/semantic-assets.md,project
+  README.md,project
+  test/readme.test.ts,project
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  node --test test/readme.test.ts,project,600,claude-orchestrator,"2027-01-01T11:15:58.224Z",local_mutation,fix/declared-options
+close_reason: The commands show the findings of the examples in an empty project with the packed package; the new test fails with the README of main.
+body: ""

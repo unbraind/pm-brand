@@ -100,7 +100,7 @@ real injected SDK. No tracker, telemetry configuration or ambient state is read.
 ## CLI and non-git use
 
 ```sh
-pm-brand diagnose examples/accessibility.json --format json --budget 512
+npx pm-brand diagnose node_modules/pm-brand/examples/accessibility.json --format json --budget 512
 npx --package pm-brand pm-brand diagnose components.json --format toon
 bunx --package pm-brand pm-brand diagnose components.json --budget 1600
 ```

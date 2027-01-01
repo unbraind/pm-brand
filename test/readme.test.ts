@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -10,6 +10,24 @@ test('trusted publishing requires the direct-publish allowed action', () => {
   assert.match(readme, /select `npm publish` under \*\*Allowed actions\*\*/);
   assert.match(readme, /created after September 3, 2026 default to\s+`npm stage publish` only/);
   assert.match(readme, /https:\/\/docs\.npmjs\.com\/trusted-publishers\//);
+});
+
+test('documented example commands run in a project that installed the package', t => {
+  const project = mkdtempSync(join(tmpdir(), 'readme-examples-'));
+  t.after(() => rmSync(project, { recursive: true, force: true }));
+  mkdirSync(join(project, 'node_modules'));
+  symlinkSync(process.cwd(), join(project, 'node_modules', 'pm-brand'), 'junction');
+  const { bin, files } = JSON.parse(readFileSync('package.json', 'utf8')) as { bin: Record<string, string>; files: string[] };
+  const commands = ['README.md', 'docs/accessibility.md', 'docs/font-coverage.md', 'docs/semantic-assets.md']
+    .flatMap(file => [...readFileSync(file, 'utf8').matchAll(/pm-brand ([a-z-]+ \S*examples\/[^`\n]+)/g)].map(match => match[1].trim()));
+  assert.deepEqual([...new Set(commands.map(command => command.split(' ')[0]))].sort(), ['diagnose', 'font-coverage', 'semantic-diff']);
+  for (const command of commands) {
+    const args = command.split(/\s+/);
+    assert.ok(files.includes(args[1].replace('node_modules/pm-brand/', '')), `${args[1]} is not in the npm package`);
+    const result = spawnSync(process.execPath, [join('node_modules', 'pm-brand', bin['pm-brand']), ...args], { cwd: project, encoding: 'utf8' });
+    assert.equal(result.status, 1, `${command}: ${result.stdout}${result.stderr}`);
+    assert.match(result.stdout, /^ok: true|^\{"ok":true/);
+  }
 });
 
 test('documented archive installs guard setup and verify the installed version', t => {
