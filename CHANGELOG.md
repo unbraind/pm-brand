@@ -6,6 +6,17 @@
 
 - The README commands name example files by a path that only a checkout has ([pm-brand-example-paths](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/issues/pm-brand-example-paths.toon))
 
+### Other
+
+- Use a patched glob in the coverage tool ([pm-brand-glob-15](https://github.com/unbraind/pm-brand/blob/main/.agents/pm/chores/pm-brand-glob-15.toon))
+
+### Dependencies
+
+- Bump @rgrove/parse-xml ([#167](https://github.com/unbraind/pm-brand/pull/167))
+- Bump the pm-github-workflows group with 2 updates ([#164](https://github.com/unbraind/pm-brand/pull/164))
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#165](https://github.com/unbraind/pm-brand/pull/165))
+- Bump the pm-toolchain group with 3 updates ([#166](https://github.com/unbraind/pm-brand/pull/166))
+
 ## 2027.1.1 - 2027-01-01
 
 ### Dependencies
